@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+worker.bundle.js
+*.log
+.env*
+.dev.vars
+

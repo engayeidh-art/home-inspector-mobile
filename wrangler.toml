@@ -1,0 +1,11 @@
+# Home Inspector Mobile v3 — NEW separate worker (does NOT replace home-inspector or home-inspector-v2)
+# build first:  node build-worker.mjs   → worker.bundle.js
+name = "home-inspector-v3"
+main = "worker.bundle.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "HANDOFF"
+database_name = "hid-handoff"   # display name only; the id links to the existing shared handoff database
+database_id = "8948e162-9fd7-43b1-9984-c1aef2dc247c"
