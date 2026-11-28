@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A1420">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="فحص العقارات الميداني وتقارير احترافية">
+<meta property="og:title" content="Home Inspector Mobile">
+<meta property="og:description" content="فحص العقارات الميداني وتقارير احترافية">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,102 +14,379 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3.0.0">
+<link rel="stylesheet" href="styles.css?v=3.3.0">
 <title>Home Inspector Mobile</title>
 </head>
 <body>
 <main id="app" class="cam">
   <header class="ctop">
-    <button class="menubtn" id="bJob" aria-label="القائمة"><span class="mark sm"><i data-i="logo"></i></span><small>v3.0.0</small></button>
-    <button class="locbtn" id="chLoc"><i data-i="pin"></i><span id="locTxt"></span></button>
-    <button class="gbtn" id="cNext" aria-label="الغرفة التالية"><i data-i="next"></i></button>
+    <button class="menubtn" id="bJob" aria-label="إدارة الفحص والإعدادات">
+      <span class="mark sm"><i data-i="logo"></i></span>
+    </button>
+    <button class="locbtn" id="chLoc" aria-label="تغيير الغرفة أو الدور">
+      <i data-i="pin"></i>
+      <span id="locTxt">ابدأ فحصاً جديداً</span>
+      <i data-i="down" class="loc-chev"></i>
+    </button>
+    <button class="gbtn" id="cNext" aria-label="الغرفة التالية">
+      <span class="gbtn-lbl">التالي</span>
+      <i data-i="next"></i>
+    </button>
     <div class="pbar" aria-hidden="true"><i id="pBar"></i></div>
   </header>
+
   <div class="vwrap" id="vwrap">
     <video id="vid" playsinline muted autoplay></video>
-    <div id="noCam" class="nocam" hidden><i data-i="camera"></i><b id="noCamT">الكاميرا المباشرة غير متاحة</b><small id="noCamS">يمكنك استخدام كاميرا الجهاز</small><div class="row2"><button class="btn pri sm" id="camRetry">تشغيل الكاميرا</button><button class="btn sm" id="camNative">كاميرا الجهاز</button></div></div>
-    <div id="flash"></div><div id="okMark"><i data-i="check"></i></div>
+    <div id="noCam" class="nocam" hidden>
+      <div class="nocam-ic"><i data-i="camera"></i></div>
+      <b id="noCamT">الكاميرا المباشرة غير متاحة</b>
+      <small id="noCamS">يمكنك التصوير بكاميرا الجهاز، الاختيار من الألبوم، أو التدوين النصي مباشرة</small>
+      <div class="nocam-actions">
+        <button class="btn pri sm" id="camNative"><i data-i="camera"></i>كاميرا الجهاز</button>
+        <button class="btn sm" id="camPickAlt"><i data-i="image"></i>من الألبوم</button>
+        <button class="btn ghost sm" id="camRetry">إعادة المحاولة</button>
+      </div>
+    </div>
+    <div id="flash"></div>
+    <div id="okMark"><i data-i="check"></i></div>
     <div class="vtools">
       <button class="vb" id="cTorch" hidden aria-label="الكشاف"><i data-i="torch"></i></button>
-      <button class="vb txt" id="c1x">1x</button>
-      <input type="range" id="cZoom" min="1" max="5" step="0.1" value="1" hidden>
-      <button class="vb" id="cPick" aria-label="من الألبوم"><i data-i="image"></i></button>
+      <div class="zpill" id="zPill">
+        <button type="button" class="zb on" data-z="1">1x</button>
+        <button type="button" class="zb" data-z="2">2x</button>
+      </div>
+      <button class="vb txt" id="c1x" hidden aria-label="مستوى التقريب">1x</button>
+      <input type="range" id="cZoom" min="1" max="5" step="0.1" value="1" hidden aria-label="التقريب">
+      <button class="vb" id="cPick" aria-label="استيراد من الألبوم"><i data-i="image"></i></button>
       <button class="vb chk" id="cChk" aria-label="قائمة التحقق للفراغ"><i data-i="select"></i><span id="chkN"></span></button>
     </div>
   </div>
+
   <div class="strip" id="strip" hidden></div>
+
   <div class="cbot">
-    <button class="rb done" id="bDone" disabled><i data-i="check"></i><span id="doneN" class="badge ok"></span><small>تم</small></button>
-    <button id="shutter" aria-label="التقاط"><span></span></button>
-    <button class="rb" id="bList" aria-label="الملاحظات"><i data-i="list"></i><span id="galN" class="badge"></span><small>القائمة</small></button>
+    <button class="rb done" id="bDone" aria-label="تدوين الملاحظة">
+      <i data-i="edit"></i>
+      <span id="doneN" class="badge ok"></span>
+      <small id="doneLbl">تدوين</small>
+    </button>
+    <button id="shutter" aria-label="التقاط صورة"><span></span></button>
+    <button class="rb" id="bList" aria-label="قائمة الملاحظات والإرسال">
+      <i data-i="list"></i>
+      <span id="galN" class="badge"></span>
+      <small>الملاحظات</small>
+    </button>
   </div>
+
   <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
   <input type="file" id="fPick" accept="image/*" multiple hidden>
   <input type="file" id="fImport" accept=".zip,.json,application/zip,application/json" hidden>
 </main>
 
+<!-- Job & Settings Sheet -->
 <div id="jobp" class="sheet full" hidden><div class="sbody">
-  <div class="dh"><span class="mark sm"><i data-i="logo"></i></span><b>فاحص العقار</b><small class="tag">v3.0.0</small><button class="ib" id="bTheme" aria-label="الوضع الليلي"><i data-i="moon"></i></button><button class="ib" data-close aria-label="إغلاق"><i data-i="x"></i></button></div>
-  <details open id="dJob" class="card-s"><summary><span id="jobSum">فحص جديد</span><i data-i="down"></i></summary>
+  <div class="dh">
+    <span class="mark sm"><i data-i="logo"></i></span>
+    <div class="dh-title">
+      <b>فاحص العقار</b>
+      <span class="dh-sub" id="jobMetaSub">إعداد الفحص والبيانات</span>
+    </div>
+    <button class="ib" id="bTheme" aria-label="تبديل المظهر"><i data-i="moon"></i></button>
+    <button class="ib" data-close aria-label="إغلاق"><i data-i="x"></i></button>
+  </div>
+
+  <details open id="dJob" class="card-s">
+    <summary><span id="jobSum">فحص جديد</span><i data-i="down"></i></summary>
     <form class="form" id="setupForm" autocomplete="off">
-      <div class="jobno">رقم الفحص <b id="jobNo" class="code"></b></div>
-      <label>اسم العميل<input name="name"></label>
-      <div class="lbl">نوع العقار</div><div class="chips wrap" id="typeChips"></div>
-      <div id="dirWrap"><div class="lbl">ترتيب المرور على العقار</div><div class="chips wrap" id="dirChips"></div></div>
-      <div class="row3"><label>الأدوار<input name="floors" type="number" inputmode="numeric"></label><label>غرف النوم<input name="beds" type="number" inputmode="numeric"></label><label>دورات المياه<input name="baths" type="number" inputmode="numeric"></label></div>
-      <details class="more"><summary>تفاصيل إضافية (تطلع بالتقرير)</summary><label>جوال العميل<input name="phone" type="tel" inputmode="tel" dir="ltr"></label><div class="row3"><label>المدينة<input name="city"></label><label>الحي<input name="district"></label></div><div class="row3"><label>المساحة م²<input name="area" inputmode="numeric"></label><label>عمر العقار (سنة)<input name="age" inputmode="numeric"></label></div></details>
+      <div class="jobno"><span>رقم الفحص</span><b id="jobNo" class="code"></b></div>
+      <div class="lbl">نوع العقار</div>
+      <div class="chips wrap" id="typeChips"></div>
+      <label>اسم العميل (اختياري)<input name="name" placeholder="مثال: عبدالله السبيعي"></label>
+      <div id="dirWrap">
+        <div class="lbl">ترتيب المرور على العقار</div>
+        <div class="chips wrap" id="dirChips"></div>
+      </div>
+      <div class="row3">
+        <label>الأدوار<input name="floors" type="number" inputmode="numeric" placeholder="2"></label>
+        <label>غرف النوم<input name="beds" type="number" inputmode="numeric" placeholder="5"></label>
+        <label>دورات المياه<input name="baths" type="number" inputmode="numeric" placeholder="5"></label>
+      </div>
+      <details class="more">
+        <summary>تفاصيل إضافية للتقرير (اختياري)</summary>
+        <label>جوال العميل<input name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"></label>
+        <div class="row2">
+          <label>المدينة<input name="city" placeholder="الرياض"></label>
+          <label>الحي<input name="district" placeholder="الملقا"></label>
+        </div>
+        <div class="row2">
+          <label>المساحة م²<input name="area" inputmode="numeric" placeholder="350"></label>
+          <label>عمر العقار (سنة)<input name="age" inputmode="numeric" placeholder="5"></label>
+        </div>
+      </details>
       <button class="btn pri big" type="submit" id="setupBtn">ابدأ الفحص</button>
     </form>
   </details>
-  <details id="dRooms" class="card-s"><summary><span>الأدوار والغرف</span><i data-i="down"></i></summary><div id="roomList"></div></details>
-  <details id="dJobs" class="card-s"><summary><span>الفحوصات السابقة</span><i data-i="down"></i></summary>
-    <div id="jobList"></div><button class="btn sm ghost" id="bImport"><i data-i="import"></i>استيراد ملف قديم (ZIP / JSON)</button><div id="storage" class="storage"></div>
+
+  <details id="dRooms" class="card-s">
+    <summary><span>الأدوار والغرف</span><i data-i="down"></i></summary>
+    <div id="roomList"></div>
   </details>
-  <details id="dSet" class="card-s"><summary><span>الإعدادات</span><i data-i="down"></i></summary>
+
+  <details id="dJobs" class="card-s">
+    <summary><span>الفحوصات المحفوظة</span><i data-i="down"></i></summary>
+    <div id="jobList"></div>
+    <button class="btn sm ghost" id="bImport"><i data-i="import"></i>استيراد ملف قديم (ZIP / JSON)</button>
+    <div id="storage" class="storage"></div>
+  </details>
+
+  <details id="dSet" class="card-s">
+    <summary><span>الإعدادات وبنك الملاحظات</span><i data-i="down"></i></summary>
     <form class="form" id="setForm" autocomplete="off">
-      <label>اسم المفتش<input name="name"></label>
-      <label class="chk"><input type="checkbox" name="sound"> أصوات التصوير</label>
-      <label class="chk"><input type="checkbox" name="stamp"> ختم على الصور المرسلة (التاريخ · المستوى › الفراغ · الرقم) — الأصل يبقى بدون ختم</label>
-      <button class="btn pri" type="submit">حفظ</button>
+      <label>اسم المفتش<input name="name" placeholder="اسمك يظهر في التقرير"></label>
+      <label class="chk"><span>أصوات التصوير والحفظ</span><input type="checkbox" name="sound"></label>
+      <label class="chk"><span>ختم الصور المرسلة (التاريخ · الموقع · الرقم)</span><input type="checkbox" name="stamp"></label>
+      <button class="btn pri" type="submit">حفظ الإعدادات</button>
     </form>
-    <div class="schsec"><div class="lbl">قوائم الفحص (المستويات، الفراغات، التخصصات، البنود، الملاحظات)</div><small id="schInfo" class="muted"></small><div class="row2"><button class="btn sm" id="schImp" type="button"><i data-i="import"></i>استيراد من المكتب (JSON)</button><button class="btn sm ghost" id="schExp" type="button">تصدير</button><button class="btn sm ghost" id="schReset" type="button">الافتراضي</button></div><input type="file" id="fSchema" accept=".json,application/json" hidden></div>
+
+    <div class="schsec">
+      <div class="lbl">بنك الملاحظات والتوصيات عبر Excel (شامل المستحدثة)</div>
+      <small class="muted">استخرج جدول Excel يحتوي على كل البنود والملاحظات بما فيها المستحدثة بالميدان، عبّئ الوصف والتوصية بالملف ثم ارفعه لتحديث التطبيق.</small>
+      <div class="row2">
+        <button class="btn sm pri" id="schXlsxExp" type="button"><i data-i="table"></i>تصدير Excel</button>
+        <button class="btn sm" id="schXlsxImp" type="button"><i data-i="upload"></i>رفع Excel</button>
+      </div>
+      <input type="file" id="fSchXlsx" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+    </div>
+
+    <div class="schsec">
+      <div class="lbl">قوائم الفحص المتقدمة (JSON)</div>
+      <small id="schInfo" class="muted"></small>
+      <div class="row3">
+        <button class="btn sm" id="schImp" type="button"><i data-i="import"></i>استيراد</button>
+        <button class="btn sm ghost" id="schExp" type="button">تصدير</button>
+        <button class="btn sm ghost" id="schReset" type="button">الافتراضي</button>
+      </div>
+      <input type="file" id="fSchema" accept=".json,application/json" hidden>
+    </div>
   </details>
 </div></div>
 
+<!-- Observations & Rooms List Sheet -->
 <div id="list" class="sheet full" hidden><div class="sbody">
-  <div class="dh"><b>الملاحظات</b><span id="gInfo" class="tag"></span><button class="btn pri sm" id="rSend"><i data-i="send"></i>إرسال للكمبيوتر</button><button class="ib" id="rZip" aria-label="تنزيل ZIP" title="تنزيل ZIP"><i data-i="zip"></i></button><button class="ib" data-close aria-label="إغلاق"><i data-i="x"></i></button></div>
+  <div class="dh">
+    <div class="dh-title">
+      <b>الملاحظات</b>
+      <span id="gInfo" class="dh-sub"></span>
+    </div>
+    <button class="btn pri sm" id="rSend"><i data-i="send"></i>إرسال</button>
+    <button class="ib" id="rReport" aria-label="تقرير فوري للعميل" title="تقرير فوري PDF / HTML"><i data-i="doc"></i></button>
+    <button class="ib" id="rZip" aria-label="تنزيل ZIP" title="تنزيل ZIP"><i data-i="zip"></i></button>
+    <button class="ib" data-close aria-label="إغلاق"><i data-i="x"></i></button>
+  </div>
   <div id="syncInfo" class="syncinfo"></div>
-  <input id="gSearch" class="gsearch" type="search" placeholder="بحث: غرفة، قسم، ملاحظة…" autocomplete="off" enterkeyhint="search">
-  <div id="gList"></div>
+
+  <div class="excel-bar">
+    <button type="button" class="btn sm" id="rXlsxExp"><i data-i="table"></i>تصدير جدول Excel</button>
+    <button type="button" class="btn sm" id="rXlsxImp"><i data-i="upload"></i>رفع Excel (تحديث الوصف والتوصية)</button>
+    <input type="file" id="fXlsx" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+  </div>
+
+  <div class="seg-view" id="gViewTabs" role="tablist" aria-label="طريقة العرض">
+    <button type="button" class="seg on" data-gview="obs" role="tab" aria-selected="true">الملاحظات</button>
+    <button type="button" class="seg" data-gview="rooms" role="tab" aria-selected="false">حالة الغرف</button>
+    <button type="button" class="seg" data-gview="eng" role="tab" aria-selected="false">الملخص الهندسي</button>
+  </div>
+
+  <div id="gObsView">
+    <div id="gStats" class="stats-bar" hidden></div>
+    <div class="list-controls">
+      <div class="seg-filter" id="gSevFilter" role="group" aria-label="فلترة حسب الخطورة">
+        <button type="button" class="seg on" data-fsev="">الكل</button>
+        <button type="button" class="seg" data-fsev="high">عالية</button>
+        <button type="button" class="seg" data-fsev="medium">متوسطة</button>
+        <button type="button" class="seg" data-fsev="low">منخفضة</button>
+      </div>
+      <input id="gSearch" class="gsearch" type="search" placeholder="بحث: غرفة، بند، ملاحظة، كود…" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div id="gList"></div>
+  </div>
+
+  <div id="gRoomsView" hidden>
+    <div id="gRoomsBody" class="rm-matrix"></div>
+  </div>
+
+  <div id="gEngView" hidden>
+    <div id="gEngBody" class="eng-panel"></div>
+  </div>
 </div></div>
 
+<!-- Instant Report Sheet -->
+<div id="repSheet" class="sheet full" hidden><div class="sbody">
+  <div class="dh">
+    <div class="dh-title">
+      <b>التقرير الهندسي الميداني</b>
+      <span id="repSub" class="dh-sub">جاهز للطباعة أو المشاركة</span>
+    </div>
+    <button class="btn sm" id="repHtml"><i data-i="import"></i>حفظ HTML</button>
+    <button class="btn pri sm" id="repPrint"><i data-i="doc"></i>طباعة / PDF</button>
+    <button class="ib" id="repClose" aria-label="إغلاق"><i data-i="x"></i></button>
+  </div>
+  <div id="repBody" class="rep-preview"></div>
+</div></div>
+
+<!-- Handoff Sheet -->
 <div id="hand" class="sheet" hidden><div class="sbody hand">
+  <div class="grab" aria-hidden="true"></div>
   <div class="shead"><b>إرسال للكمبيوتر</b><span class="sp"></span><button class="ib" id="hClose" aria-label="إغلاق"><i data-i="x"></i></button></div>
   <div id="hBody"></div>
 </div></div>
 
+<!-- Observation Capture Sheet -->
 <div id="sheet" class="sheet" hidden><div class="sbody">
-  <div class="shead"><b id="sCode" class="code"></b><span class="sp"></span><button class="ib" id="sDel" hidden aria-label="حذف الملاحظة"><i data-i="trash"></i></button><button class="ib" id="sBack" aria-label="إغلاق"><i data-i="x"></i></button></div>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="shead">
+    <b id="sCode" class="code"></b>
+    <span class="shead-loc" id="sLocLabel"></span>
+    <span class="sp"></span>
+    <button class="ib" id="sDel" hidden aria-label="حذف الملاحظة"><i data-i="trash"></i></button>
+    <button class="ib" id="sBack" aria-label="إغلاق"><i data-i="x"></i></button>
+  </div>
   <div class="sthumbs" id="sThumbs"></div>
   <div class="chips scroll" id="sFloors"></div>
   <div class="chips scroll" id="sRooms"></div>
+  <div id="sRepeat" class="repeat-wrap" hidden></div>
   <div class="chips scroll rcnt" id="sRecent" hidden></div>
+  <input id="sCatSearch" class="sdetail" type="search" placeholder="بحث سريع في البنود…" autocomplete="off" hidden>
   <div id="sCats" class="cgrid"></div>
   <div class="chips sev" id="sSev" hidden></div>
-  <input id="sDetail" class="sdetail" placeholder="تفصيل اختياري (المقاس، المكان بالضبط…) ثم اختر العنوان" autocomplete="off" enterkeyhint="done" hidden>
+
+  <div id="sExtraRow" class="extra-row" hidden>
+    <div class="inp-mic">
+      <input id="sDetail" class="sdetail" placeholder="تفصيل ميداني (المقاس، الموقع الدقيق…)" autocomplete="off" enterkeyhint="done">
+      <button type="button" class="mic-btn" id="sDetailMic" hidden aria-label="إملاء صوتي للتفصيل"><i data-i="mic"></i></button>
+    </div>
+    <button type="button" class="btn sm ghost read-toggle" id="sReadToggle"><i data-i="sliders"></i>قياس</button>
+    <button type="button" class="btn sm ghost read-toggle" id="sEngToggle"><i data-i="doc"></i>هندسي</button>
+  </div>
+
+  <div id="sReadBox" class="read-box" hidden>
+    <div class="chips scroll read-presets" id="sReadPresets"></div>
+    <div class="read-inputs">
+      <input id="sReadLbl" placeholder="المؤشر (مثال: رطوبة)" autocomplete="off">
+      <input id="sReadVal" type="text" inputmode="decimal" placeholder="القيمة" dir="ltr">
+      <input id="sReadUnit" placeholder="الوحدة" dir="ltr">
+    </div>
+    <div id="sReadHint" class="read-hint"></div>
+  </div>
+
+  <div id="sEngBox" class="read-box" hidden>
+    <div class="chips scroll read-presets" id="sActChips"></div>
+    <textarea id="sDesc" rows="2" placeholder="الوصف الهندسي الفني (يُعبّأ تلقائياً أو من Excel)…"></textarea>
+    <textarea id="sRec" rows="2" placeholder="التوصية الهندسية (تُعبّأ تلقائياً أو من Excel)…"></textarea>
+  </div>
+
   <div class="tlist" id="sDefs"></div>
-  <div class="note" id="sNoteRow"><input id="sNote" placeholder="لا يوجد عنوان مناسب؟ اكتب ملاحظة قصيرة…" enterkeyhint="done" autocomplete="off"><button class="btn pri" id="sSave" aria-label="حفظ"><i data-i="check"></i></button></div>
+  <div class="note" id="sNoteRow">
+    <div class="inp-mic" style="flex:1">
+      <input id="sNote" placeholder="ملاحظة مستحدثة؟ اكتبها أو أمْلِها…" enterkeyhint="done" autocomplete="off">
+      <button type="button" class="mic-btn" id="sNoteMic" hidden aria-label="إملاء صوتي للملاحظة"><i data-i="mic"></i></button>
+    </div>
+    <button class="btn pri" id="sSave" aria-label="حفظ الملاحظة"><i data-i="check"></i></button>
+  </div>
 </div></div>
 
+<!-- Room Checklist Sheet -->
+<div id="chkSheet" class="sheet" hidden><div class="sbody chk-body">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="shead">
+    <div class="dh-title">
+      <b id="chkTitle">قائمة التحقق</b>
+      <span id="chkSub" class="dh-sub"></span>
+    </div>
+    <span class="sp"></span>
+    <button class="ib" id="chkClose" aria-label="إغلاق"><i data-i="x"></i></button>
+  </div>
+  <div class="chk-prog"><i id="chkProgBar"></i></div>
+  <div id="chkList" class="chk-list"></div>
+  <div class="chk-foot">
+    <button class="btn pri" id="chkAllOk"><i data-i="check"></i>تعليم المتبقي سليم</button>
+    <button class="btn" id="chkNextRm">الغرفة التالية<i data-i="next"></i></button>
+  </div>
+</div></div>
+
+<!-- Location Switcher Sheet -->
+<div id="locSheet" class="sheet" hidden><div class="sbody loc-body">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="shead">
+    <b>تبديل الموقع والغرفة</b>
+    <span class="sp"></span>
+    <button class="ib" id="locClose" aria-label="إغلاق"><i data-i="x"></i></button>
+  </div>
+  <div id="locQuick" class="loc-quick"></div>
+  <div class="addr">
+    <input id="locNewIn" placeholder="إضافة غرفة سريعة في الدور الحالي…">
+    <button class="btn pri" id="locNewAdd" aria-label="إضافة غرفة"><i data-i="plus"></i></button>
+  </div>
+  <div id="locBody" class="loc-list"></div>
+</div></div>
+
+<!-- Photo Viewer -->
 <div id="viewer" class="viewer" hidden>
-  <div class="vtop"><span id="vCount" class="vcount"></span><button class="vb" id="vDraw" hidden aria-label="تحديد على الصورة"><i data-i="pen"></i></button><button class="vb txt" id="vOrig" hidden aria-label="الصورة الأصلية">↺ الأصل</button><button class="vb" id="vDel" aria-label="حذف الصورة"><i data-i="trash"></i></button><button class="vb" id="vClose" aria-label="إغلاق"><i data-i="x"></i></button></div>
+  <div class="vtop">
+    <span id="vCount" class="vcount"></span>
+    <button class="vb" id="vRotate" hidden aria-label="تدوير الصورة 90 درجة" title="تدوير 90°"><i data-i="rotate"></i></button>
+    <button class="vb" id="vDraw" hidden aria-label="تحديد على الصورة"><i data-i="pen"></i></button>
+    <button class="vb txt" id="vOrig" hidden aria-label="الصورة الأصلية">↺ الأصل</button>
+    <button class="vb" id="vDel" aria-label="حذف الصورة"><i data-i="trash"></i></button>
+    <button class="vb" id="vClose" aria-label="إغلاق"><i data-i="x"></i></button>
+  </div>
   <div class="vtrack" id="vTrack" dir="ltr"></div>
   <div class="vdots" id="vDots"></div>
 </div>
 
-<div id="anno" class="anno" hidden><div class="atools"><button type="button" class="chip on" data-tool="oval">◯ دائرة</button><button type="button" class="chip" data-tool="arrow">↗ سهم</button><button type="button" class="chip" data-tool="pen">✏ حر</button><button type="button" class="chip" data-tool="box">▭ مربع</button><span class="acol"><button type="button" data-col="r" class="on" style="--c:#FF2D2D" aria-label="أحمر"></button><button type="button" data-col="y" style="--c:#FFD400" aria-label="أصفر"></button><button type="button" data-col="w" style="--c:#FFFFFF" aria-label="أبيض"></button><button type="button" data-col="b" style="--c:#2D7CFF" aria-label="أزرق"></button></span></div><canvas id="aCv"></canvas><div class="abar"><button class="btn" id="aUndo">تراجع</button><button class="btn" id="aCancel">إلغاء</button><button class="btn pri" id="aSave">حفظ</button></div></div>
-<div id="pop" class="pop" hidden><div class="pbox"><h4 id="pTitle"></h4><div id="pList" class="plist"></div><div id="pExtra"></div><button class="btn ghost" id="pClose">إغلاق</button></div></div>
-<div id="toast" class="toast"></div>
+<!-- Photo Annotator -->
+<div id="anno" class="anno" hidden>
+  <div class="atools">
+    <button type="button" class="chip on" data-tool="oval">◯ دائرة</button>
+    <button type="button" class="chip" data-tool="arrow">↗ سهم</button>
+    <button type="button" class="chip" data-tool="pen">✏ حر</button>
+    <button type="button" class="chip" data-tool="box">▭ مربع</button>
+    <span class="acol">
+      <button type="button" data-col="r" class="on" style="--c:#FF2D2D" aria-label="أحمر"></button>
+      <button type="button" data-col="y" style="--c:#FFD400" aria-label="أصفر"></button>
+      <button type="button" data-col="w" style="--c:#FFFFFF" aria-label="أبيض"></button>
+      <button type="button" data-col="b" style="--c:#2D7CFF" aria-label="أزرق"></button>
+    </span>
+  </div>
+  <canvas id="aCv"></canvas>
+  <div class="abar">
+    <button class="btn sm" id="aUndo">تراجع</button>
+    <button class="btn sm" id="aClear">مسح الكل</button>
+    <button class="btn sm" id="aCancel">إلغاء</button>
+    <button class="btn pri sm" id="aSave">حفظ التحديد</button>
+  </div>
+</div>
+
+<!-- Picker Popup -->
+<div id="pop" class="pop" hidden><div class="pbox">
+  <h4 id="pTitle"></h4>
+  <div id="pList" class="plist"></div>
+  <div id="pExtra"></div>
+  <button class="btn ghost" id="pClose">إغلاق</button>
+</div></div>
+
+<!-- In-App Dialog -->
+<div id="dlg" class="pop" hidden><div class="pbox dlg-box" role="dialog" aria-modal="true">
+  <h4 id="dlgTitle"></h4>
+  <p id="dlgMsg" class="dlg-msg"></p>
+  <input id="dlgIn" class="dlg-in" hidden autocomplete="off">
+  <div class="dlg-btns">
+    <button class="btn ghost" id="dlgCancel">إلغاء</button>
+    <button class="btn pri" id="dlgOk">موافق</button>
+  </div>
+</div></div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="undo" class="undo"><span>تم الحفظ</span><button id="bUndo">تراجع</button></div>
 
 <script>
@@ -121,9 +401,10 @@ window.addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.
 window.addEventListener('unhandledrejection',function(e){show('Unhandled rejection: '+str(e.reason))});})();
 </script>
 <script src="config.js"></script>
-<script src="handoff.js?v=3.0.0"></script>
-<script src="schema.js?v=3.0.0"></script>
-<script src="data.js?v=3.0.0"></script>
-<script src="app.js?v=3.0.0"></script>
+<script src="handoff.js?v=3.3.0"></script>
+<script src="schema.js?v=3.3.0"></script>
+<script src="data.js?v=3.3.0"></script>
+<script src="xlsx.js?v=3.3.0"></script>
+<script src="app.js?v=3.3.0"></script>
 </body>
 </html>

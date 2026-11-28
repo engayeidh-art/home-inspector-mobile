@@ -1,0 +1,7 @@
+{
+  "name": "Home Inspector Mobile",
+  "description": "فحص العقارات الميداني وتقارير احترافية",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

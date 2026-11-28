@@ -157,6 +157,32 @@ const DEF={
   'سخان بدون صمام أمان':'تركيب صمام تنفيس الضغط والحرارة للسخان مع توصيل مخرجه لنقطة صرف.',
   'رائحة غاز':'إغلاق محبس الغاز فوراً وفحص التمديدات بواسطة فني غاز معتمد.',
   'فتحة بدون حماية':'تركيب حماية ثابتة (درابزين أو غطاء) للفتحة لمنع السقوط.'},
+ descs:{
+  'تشقق إنشائي':'ظهور شرخ نافذ أو مائل في العنصر الحامل يتطلب التحقق من السبب الإنشائي ومدى اتصاله بالتسليح.',
+  'صدأ حديد التسليح':'انكشاف وتأكسد أسياخ التسليح نتيجة قلة الغطاء الخرساني أو تسرب الرطوبة مما يسبب تمدد وتفتت الخرسانة.',
+  'تعشيش خرساني':'فراغات سطحية أو عميقة في الخرسانة ناتجة عن ضعف الدمك أثناء الصب، تضعف مقاومة العنصر وحماية التسليح.',
+  'تشققات شعرية':'شروخ سطحية دقيقة في طبقة اللياسة أو الدهان دون تأثير إنشائي، غالباً بسبب الانكماش الحراري أو الجفاف السريع.',
+  'رطوبة/تزهير':'انتقال رطوبة شعرية وظهور أملاح بيضاء متبلورة على السطح، يدل على مصدر مياه غير معالج أو ضعف العزل.',
+  'تطبيل':'انفصال البلاط عن مونة اللصق أو الدفان وجود فراغ هوائي أسفله يظهر عند الطرق، مما يعرّضه للكسر مستقبلاً.',
+  'ميول خاطئة':'انحراف منسوب الأرضية بعيداً عن نقطة الصرف مما يؤدي إلى تجمع المياه وبقائها لفترات طويلة.',
+  'تسريب':'نضح أو تنقيط مياه مستمر عند الوصلات أو التمديدات يؤدي لتلف التشطيبات وهدر المياه.',
+  'غياب أرضي':'عدم توصيل خط التأريض الوقائي للمخرج الكهربائي، مما يرفع خطر الصعق الكهربائي عند حدوث عطل.',
+  'RCD لا يفصل':'عدم استجابة قاطع التسرب الأرضي خلال الزمن القياسي، مما يلغي الحماية من الصعق الكهربائي.',
+  'أسلاك مكشوفة':'تعري موصلات حية خارج علب التوصيل يشكل خطراً مباشراً للحريق أو الصعق الكهربائي.',
+  'فيش قريب من مصدر مياه':'وجود مخرج كهربائي عادي ضمن نطاق الرش المباشر للمياه دون حماية مقاومة للماء (IP) أو قاطع تفاضلي.',
+  'آثار تسرب بالسقف':'بقع رطوبة أو تغير لون وتقشر في السقف ناتج غالباً عن خلل في عزل الدور العلوي أو تمديدات السباكة.',
+  'عزل سطح متضرر':'تمزق أو تقادم أو فتح فواصل في طبقة العزل المائي للسطح يسمح بنفاذ مياه الأمطار.',
+  'سخان بدون صمام أمان':'عدم وجود صمام تنفيس الضغط والحرارة على خط السخان مما يرفع خطر انفجار الخزان عند تعطل الثرموستات.',
+  'درابزين غير آمن':'اهتزاز أو ضعف تثبيت أو ارتفاع غير مطابق للاشتراطات في الحاجز الواقي من السقوط.'},
+ sbc:{
+  'الإنشائي':'SBC 301 / 304',
+  'المعماري والتشطيبات':'SBC 201 / 1101',
+  'الأبواب والنوافذ':'SBC 201 / 602',
+  'الكهرباء':'SBC 401',
+  'التكييف والتهوية':'SBC 501 / 602',
+  'السباكة والصرف':'SBC 701',
+  'الأعمال الخارجية':'SBC 201 / 304',
+  'السلامة':'SBC 801 / 201'},
  legal:LEGAL,
  intro:INTRO};
 
@@ -177,6 +203,8 @@ function validate(o){const E=[],arr=(v,n)=>{if(!Array.isArray(v)){E.push(`«${n}
  if(o.kinds!=null&&arr(o.kinds,'kinds'))o.kinds.forEach((k,i)=>{if(!k||typeof k.m!=='string'||!Array.isArray(k.items))E.push(`kinds رقم ${i+1}: لازم m (نص) و items (قائمة)`);else{try{new RegExp(k.m)}catch(e){E.push(`kinds رقم ${i+1}: نمط m غير صالح`)}}});
  if(o.obs!=null){if(typeof o.obs!=='object'||Array.isArray(o.obs))E.push('«obs» لازم كائن: {"البند":[["الملاحظة","high","إصلاح"]]}');else Object.keys(o.obs).forEach(k=>{const L=o.obs[k];if(!Array.isArray(L)||!L.every(x=>str(x)||(Array.isArray(x)&&str(x[0]))))E.push(`ملاحظات «${k}» بصيغة غير صحيحة`)})}
  if(o.recs!=null&&(typeof o.recs!=='object'||Array.isArray(o.recs)))E.push('«recs» لازم كائن: {"الملاحظة":"التوصية"}');
+ if(o.descs!=null&&(typeof o.descs!=='object'||Array.isArray(o.descs)))E.push('«descs» لازم كائن: {"الملاحظة":"الوصف"}');
+ if(o.sbc!=null&&(typeof o.sbc!=='object'||Array.isArray(o.sbc)))E.push('«sbc» لازم كائن: {"التخصص":"المرجع"}');
  ['legal','intro'].forEach(k=>{if(o[k]!=null&&typeof o[k]!=='string')E.push(`«${k}» لازم نص`)});
  const known=Object.keys(DEF);Object.keys(o).forEach(k=>{if(known.indexOf(k)<0)E.push(`مفتاح غير معروف: «${k}»`)});
  return E}
@@ -214,6 +242,8 @@ const kindOf=space=>{const K=get().kinds||[];const k=K.find(x=>x.m&&new RegExp(x
 const itemsFor=space=>{const all=allItems();return kindOf(space).items.filter(i=>all.indexOf(i)>=0)};
 const obsOf=item=>((get().obs||{})[item]||[]).map(x=>Array.isArray(x)?{t:x[0],s:x[1]||'',a:x[2]||''}:{t:x,s:'',a:''});
 const recOf=(t,item)=>{const C=get();if(C.recs&&C.recs[t])return C.recs[t];const d=disc(discOf(item));return d?d.rec||'':''};
+const descOf=t=>{const C=get();return (C.descs&&C.descs[t])||''};
+const sbcOf=dn=>{const C=get();return (C.sbc&&C.sbc[dn])||''};
 const sevLabel=k=>{const s=get().severity.find(x=>x.k===k);return s?s.l:''};
 const sevKey=l=>{if(!l)return '';const n=norm(l);const s=get().severity.find(x=>x.k===l||norm(x.l)===n);if(s)return s.k;const O={'بسيطه':'low','منخفضه':'low','متوسطه':'medium','عاليه':'high','اجراء طاري':'high','اجراء لازم':'medium','اجراء تكميلي':'low'};return O[n]||''};
 const spacesOf=level=>(get().spaces||{})[level]||[];
@@ -227,6 +257,8 @@ function aiPrompt(){return `أنت مهندس فحص مباني سكنية في 
 - kinds: أي البنود تظهر في كل نوع فراغ [{k, m:نمط اسم الفراغ, items:[...]}] (آخر واحد m فاضي = الافتراضي)
 - obs: {"البند":[["الملاحظة","high|medium|low","نوع الإجراء"]]}
 - recs: {"الملاحظة":"التوصية الجاهزة"}
+- descs: {"الملاحظة":"الوصف الهندسي"}
+- sbc: {"التخصص":"مرجع كود البناء السعودي"}
 - legal: الشروط (كل بند: سطر عنوان ثم النص، وسطر فاضي بين البنود)
 - intro: مقدمة التقرير
 أعد الملف كاملاً كـ JSON صالح داخل \`\`\`json … \`\`\` بدون أي شرح.
@@ -239,5 +271,5 @@ ${JSON.stringify(get(),null,1)}
 \`\`\``}
 /* extract a JSON object from an AI reply (code fence or first {...}) */
 function parseReply(t){t=String(t||'');const m=t.match(/```(?:json)?\s*([\s\S]*?)```/i),s=m?m[1]:t,a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('ما لقيت JSON في الرد');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('صيغة JSON غير صحيحة: '+e.message)}}
-window.HSCHEMA={DEF,get,set,reset,restore,backups,validate,diff,onChange,discOf,discNames,disc,allItems,kindOf,itemsFor,obsOf,recOf,sevLabel,sevKey,spacesOf,aiPrompt,parseReply,norm};
+window.HSCHEMA={DEF,get,set,reset,restore,backups,validate,diff,onChange,discOf,discNames,disc,allItems,kindOf,itemsFor,obsOf,recOf,descOf,sbcOf,sevLabel,sevKey,spacesOf,aiPrompt,parseReply,norm};
 })();
