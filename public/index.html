@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3.3.0">
+<link rel="stylesheet" href="styles.css?v=3.4.0">
 <title>Home Inspector Mobile</title>
 </head>
 <body>
@@ -225,10 +225,11 @@
   <div class="dh">
     <div class="dh-title">
       <b>التقرير الهندسي الميداني</b>
-      <span id="repSub" class="dh-sub">جاهز للطباعة أو المشاركة</span>
+      <span id="repSub" class="dh-sub">جاهز للمشاركة والطباعة</span>
     </div>
-    <button class="btn sm" id="repHtml"><i data-i="import"></i>حفظ HTML</button>
-    <button class="btn pri sm" id="repPrint"><i data-i="doc"></i>طباعة / PDF</button>
+    <button class="btn pri sm" id="repPdf"><i data-i="doc"></i>حفظ PDF</button>
+    <button class="btn sm" id="repHtml"><i data-i="import"></i>HTML</button>
+    <button class="btn sm ghost" id="repPrint">طباعة</button>
     <button class="ib" id="repClose" aria-label="إغلاق"><i data-i="x"></i></button>
   </div>
   <div id="repBody" class="rep-preview"></div>
@@ -241,57 +242,79 @@
   <div id="hBody"></div>
 </div></div>
 
-<!-- Observation Capture Sheet -->
+<!-- Observation Capture & Edit Sheet -->
 <div id="sheet" class="sheet" hidden><div class="sbody">
   <div class="grab" aria-hidden="true"></div>
   <div class="shead">
     <b id="sCode" class="code"></b>
     <span class="shead-loc" id="sLocLabel"></span>
     <span class="sp"></span>
+    <button class="btn pri sm" id="sSaveTop" hidden><i data-i="check"></i>حفظ</button>
     <button class="ib" id="sDel" hidden aria-label="حذف الملاحظة"><i data-i="trash"></i></button>
     <button class="ib" id="sBack" aria-label="إغلاق"><i data-i="x"></i></button>
   </div>
-  <div class="sthumbs" id="sThumbs"></div>
-  <div class="chips scroll" id="sFloors"></div>
-  <div class="chips scroll" id="sRooms"></div>
+
+  <div class="s-card s-photos-card">
+    <div class="sthumbs" id="sThumbs"></div>
+  </div>
+
+  <div class="s-card s-loc-card">
+    <div class="s-card-lbl">الموقع والغرفة</div>
+    <div class="chips scroll" id="sFloors"></div>
+    <div class="chips scroll" id="sRooms"></div>
+  </div>
+
   <div id="sRepeat" class="repeat-wrap" hidden></div>
   <div class="chips scroll rcnt" id="sRecent" hidden></div>
-  <input id="sCatSearch" class="sdetail" type="search" placeholder="بحث سريع في البنود…" autocomplete="off" hidden>
-  <div id="sCats" class="cgrid"></div>
-  <div class="chips sev" id="sSev" hidden></div>
 
-  <div id="sExtraRow" class="extra-row" hidden>
-    <div class="inp-mic">
-      <input id="sDetail" class="sdetail" placeholder="تفصيل ميداني (المقاس، الموقع الدقيق…)" autocomplete="off" enterkeyhint="done">
-      <button type="button" class="mic-btn" id="sDetailMic" hidden aria-label="إملاء صوتي للتفصيل"><i data-i="mic"></i></button>
+  <div class="s-card s-cat-card">
+    <div class="s-card-lbl" id="sCatLbl">اختر البند</div>
+    <input id="sCatSearch" class="sdetail" type="search" placeholder="بحث سريع في البنود…" autocomplete="off" hidden>
+    <div id="sCats" class="cgrid"></div>
+  </div>
+
+  <div id="sEvalCard" class="s-card s-eval-card" hidden>
+    <div class="s-card-lbl">درجة الخطورة</div>
+    <div class="seg-sev" id="sSev"></div>
+    <div id="sExtraRow" class="extra-row">
+      <div class="inp-mic">
+        <input id="sDetail" class="sdetail" placeholder="تفصيل ميداني (المقاس، الموقع الدقيق…)" autocomplete="off" enterkeyhint="done">
+        <button type="button" class="mic-btn" id="sDetailMic" hidden aria-label="إملاء صوتي للتفصيل"><i data-i="mic"></i></button>
+      </div>
+      <button type="button" class="btn sm ghost read-toggle" id="sReadToggle"><i data-i="sliders"></i>قياس</button>
+      <button type="button" class="btn sm ghost read-toggle" id="sEngToggle"><i data-i="doc"></i>هندسي</button>
     </div>
-    <button type="button" class="btn sm ghost read-toggle" id="sReadToggle"><i data-i="sliders"></i>قياس</button>
-    <button type="button" class="btn sm ghost read-toggle" id="sEngToggle"><i data-i="doc"></i>هندسي</button>
-  </div>
 
-  <div id="sReadBox" class="read-box" hidden>
-    <div class="chips scroll read-presets" id="sReadPresets"></div>
-    <div class="read-inputs">
-      <input id="sReadLbl" placeholder="المؤشر (مثال: رطوبة)" autocomplete="off">
-      <input id="sReadVal" type="text" inputmode="decimal" placeholder="القيمة" dir="ltr">
-      <input id="sReadUnit" placeholder="الوحدة" dir="ltr">
+    <div id="sReadBox" class="read-box" hidden>
+      <div class="chips scroll read-presets" id="sReadPresets"></div>
+      <div class="read-inputs">
+        <input id="sReadLbl" placeholder="المؤشر (مثال: رطوبة)" autocomplete="off">
+        <input id="sReadVal" type="text" inputmode="decimal" placeholder="القيمة" dir="ltr">
+        <input id="sReadUnit" placeholder="الوحدة" dir="ltr">
+      </div>
+      <div id="sReadHint" class="read-hint"></div>
     </div>
-    <div id="sReadHint" class="read-hint"></div>
+
+    <div id="sEngBox" class="read-box" hidden>
+      <div class="s-card-lbl">نوع الإجراء</div>
+      <div class="chips scroll read-presets" id="sActChips"></div>
+      <label class="eng-fld"><span>الوصف الهندسي الفني</span><textarea id="sDesc" rows="2" placeholder="يُعبّأ تلقائياً أو من Excel…"></textarea></label>
+      <label class="eng-fld"><span>التوصية الهندسية</span><textarea id="sRec" rows="2" placeholder="تُعبّأ تلقائياً أو من Excel…"></textarea></label>
+    </div>
   </div>
 
-  <div id="sEngBox" class="read-box" hidden>
-    <div class="chips scroll read-presets" id="sActChips"></div>
-    <textarea id="sDesc" rows="2" placeholder="الوصف الهندسي الفني (يُعبّأ تلقائياً أو من Excel)…"></textarea>
-    <textarea id="sRec" rows="2" placeholder="التوصية الهندسية (تُعبّأ تلقائياً أو من Excel)…"></textarea>
-  </div>
+  <div class="tlist" id="sDefs" hidden></div>
 
-  <div class="tlist" id="sDefs"></div>
-  <div class="note" id="sNoteRow">
+  <div class="note" id="sNoteRow" hidden>
     <div class="inp-mic" style="flex:1">
       <input id="sNote" placeholder="ملاحظة مستحدثة؟ اكتبها أو أمْلِها…" enterkeyhint="done" autocomplete="off">
       <button type="button" class="mic-btn" id="sNoteMic" hidden aria-label="إملاء صوتي للملاحظة"><i data-i="mic"></i></button>
     </div>
     <button class="btn pri" id="sSave" aria-label="حفظ الملاحظة"><i data-i="check"></i></button>
+  </div>
+
+  <div id="sSaveBar" class="s-save-bar" hidden>
+    <button type="button" class="btn pri big" id="sSaveEdit"><i data-i="check"></i>حفظ التعديلات</button>
   </div>
 </div></div>
 
@@ -401,10 +424,11 @@ window.addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.
 window.addEventListener('unhandledrejection',function(e){show('Unhandled rejection: '+str(e.reason))});})();
 </script>
 <script src="config.js"></script>
-<script src="handoff.js?v=3.3.0"></script>
-<script src="schema.js?v=3.3.0"></script>
-<script src="data.js?v=3.3.0"></script>
-<script src="xlsx.js?v=3.3.0"></script>
-<script src="app.js?v=3.3.0"></script>
+<script src="handoff.js?v=3.4.0"></script>
+<script src="schema.js?v=3.4.0"></script>
+<script src="data.js?v=3.4.0"></script>
+<script src="xlsx.js?v=3.4.0"></script>
+<script src="pdf.js?v=3.4.0"></script>
+<script src="app.js?v=3.4.0"></script>
 </body>
 </html>

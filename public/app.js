@@ -1,5 +1,5 @@
 'use strict';
-const VER='3.3.0';
+const VER='3.4.0';
 const report=(ctx,e)=>{if(e&&e.quiet)return;if(window.__report)window.__report(ctx,e);else console.error(ctx,e)};
 const guard=(ctx,fn)=>function(){try{const r=fn.apply(this,arguments);if(r&&typeof r.then==='function')r.catch(e=>report(ctx,e));return r}catch(e){report(ctx,e)}};
 let zp;const loadZip=()=>window.JSZip?Promise.resolve():zp||(zp=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/jszip.min.js?v=3.10.1';s.onload=res;s.onerror=()=>{zp=null;rej(new Error('تعذر تحميل JSZip'))};document.head.appendChild(s)}));
@@ -384,6 +384,7 @@ function renderSheet(){const P=S.pending,ed=!!P.editId,ch=(a,on,v)=>`<button cla
   const rc=(!P.cat&&!ed)?recents(P.room):[];S.rc=rc;$('#sRecent').hidden=!rc.length;
   $('#sRecent').innerHTML=rc.length?'<span class="sevl">بضغطة</span>'+rc.map((r,i)=>`<button class="chip rc" data-rc="${i}">${h(r.d)}<small>${h(r.c)}</small></button>`).join(''):'';
 
+  $('#sCatLbl').textContent=P.cat?'البند المحدد':'اختر البند';
   const catQ=($('#sCatSearch').value||'').trim();
   $('#sCatSearch').hidden=!!P.cat;
   $('#sCats').className=P.cat?'chips':'cgrid';
@@ -400,20 +401,24 @@ function renderSheet(){const P=S.pending,ed=!!P.editId,ch=(a,on,v)=>`<button cla
   }
 
   $('#sDefs').hidden=$('#sNoteRow').hidden=!P.cat;
-  $('#sSev').hidden=$('#sExtraRow').hidden=!P.cat;
+  $('#sEvalCard').hidden=!P.cat;
+  const canQuickSave=!!(P.cat&&(ed||P.defect));
+  $('#sSaveTop').hidden=!canQuickSave;
+  $('#sSaveBar').hidden=!canQuickSave;
+  if(canQuickSave)$('#sSaveEdit').innerHTML=I('check')+(ed?'حفظ التعديلات':'حفظ الملاحظة');
   $('#sReadBox').hidden=!P.cat||!S.readOpen;
   $('#sReadToggle').classList.toggle('on',S.readOpen);
   $('#sEngBox').hidden=!P.cat||!S.engOpen;
   $('#sEngToggle').classList.toggle('on',S.engOpen||!!($('#sDesc').value.trim()||$('#sRec').value.trim()||P.act));
   $('#sReadPresets').innerHTML=READ_PRESETS.map((p,i)=>`<button type="button" class="chip" data-rpre="${i}">${h(p[0])} (${h(p[1])})</button>`).join('');
-  $('#sActChips').innerHTML='<span class="sevl">الإجراء</span>'+(HS.get().actions||[]).map(a=>`<button type="button" class="chip${P.act===a?' on':''}" data-act="${h(a)}">${h(a)}</button>`).join('');
+  $('#sActChips').innerHTML=(HS.get().actions||[]).map(a=>`<button type="button" class="chip${P.act===a?' on':''}" data-act="${h(a)}">${h(a)}</button>`).join('');
   if(P.cat){
     const sbc=HS.sbcOf(HS.discOf(P.cat));
     $('#sDesc').placeholder=sbc?`الوصف الهندسي الفني (مرجع ${sbc})…`:'الوصف الهندسي الفني (يُعبّأ تلقائياً أو من Excel)…';
     $('#sRec').placeholder=HS.recOf(P.defect||'',P.cat)||'التوصية الهندسية (تُعبّأ تلقائياً أو من Excel)…';
   }
 
-  $('#sSev').innerHTML='<span class="sevl">الخطورة</span>'+SEV.map(s=>`<button class="chip sv ${s[0]}${P.sev===s[0]?' on':''}" data-sev="${s[0]}">${s[1]}</button>`).join('');
+  $('#sSev').innerHTML=SEV.map(s=>`<button type="button" class="sv-seg ${s[0]}${P.sev===s[0]?' on':''}" data-sev="${s[0]}">${s[1]}</button>`).join('');
 
   let L=P.cat?defs(P.cat):[];if(P.cat&&P.defect&&L.indexOf(P.defect)<0)L=[P.defect].concat(L);
   $('#sDefs').innerHTML=L.map(d=>{
@@ -431,11 +436,11 @@ async function sheetClick(e){const P=S.pending;if(!P)return;const an=e.target.cl
   if(e.target.closest('[data-repeat]')){const lr=lastRec();if(!lr)return;P.cat=lr.category;if(!P.sev)P.sev=lr.severity||'';if(lr.note)$('#sDetail').value=lr.note;return saveObs(lr.defect)}
   if(e.target.closest('[data-rpre]')){const p=READ_PRESETS[+e.target.closest('[data-rpre]').dataset.rpre];if(p){$('#sReadLbl').value=p[0];$('#sReadUnit').value=p[1];updateReadHint();$('#sReadVal').focus()}return}
   if(e.target.closest('[data-act]')){const a=e.target.closest('[data-act]').dataset.act;P.act=P.act===a?'':a;buzz(8);renderSheet();return}
-  if(e.target.closest('[data-catx]')){const o=[];HS.get().disciplines.forEach(dd=>{o.push({grp:dd.n});dd.items.forEach(i=>o.push(i))});const v=await pick('كل البنود',o,null,'بند مستحدث جديد…');const c=v&&(v.add||v);if(c){P.cat=c;renderSheet()}return}
+  if(e.target.closest('[data-catx]')){const o=[];HS.get().disciplines.forEach(dd=>{o.push({grp:dd.n});dd.items.forEach(i=>o.push(i))});const v=await pick('كل البنود',o,null,'بند مستحدث جديد…');const c=v&&(v.add||v);if(c){if(P._prevCat&&c!==P._prevCat&&obsT(c).indexOf(P.defect)<0)P.defect='';P.cat=c;renderSheet()}return}
   const t=e.target.closest('[data-fl],[data-rm],[data-cat],[data-def],[data-sev],[data-rc]');if(!t)return;const d=t.dataset;
   if(d.fl!=null){const r=S.job.rooms.find(r=>r.f===d.fl);setLoc(d.fl,r?r.r:'عام');renderSheet()}
   else if(d.rm!=null){let r=d.rm;if(!r){const v=await pick('غرفة جديدة — '+P.floor,HS.spacesOf(P.floor).filter(x=>!/\(مرقمة\)/.test(x)&&!S.job.rooms.some(q=>q.f===P.floor&&q.r===x)),null,'اسم الغرفة…');r=v&&(v.add||v);if(!r)return;S.job.rooms.push({f:P.floor,r});saveJob()}setLoc(P.floor,r);renderSheet()}
-  else if(d.cat!=null){P.cat=d.cat||null;buzz(8);renderSheet()}
+  else if(d.cat!=null){if(!d.cat){P._prevCat=P.cat;P.cat=null}else{if(P._prevCat&&d.cat!==P._prevCat&&obsT(d.cat).indexOf(P.defect)<0)P.defect='';P.cat=d.cat}buzz(8);renderSheet()}
   else if(d.rc!=null){const r=(S.rc||[])[+d.rc];if(!r)return;P.cat=r.c;if(!P.sev)P.sev=r.s||'';return saveObs(r.d)}
   else if(d.sev!=null){P.sev=P.sev===d.sev?'':d.sev;buzz(8);renderSheet()}
   else if(d.def!=null)return saveObs(d.def)}
@@ -464,7 +469,13 @@ const readPayload=()=>{const val=$('#sReadVal').value.trim();if(!val)return {};r
 
 async function saveObs(defect){const P=S.pending;if(!P||!P.cat||saving)return;
   stopSpeech();
-  if(!defect){defect=$('#sNote').value.trim();if(!defect)return toast('اختر عنوان الملاحظة أو اكتبه بالأسفل');learn(P.cat,defect)}if(!P.sev)P.sev=autoSev(P.cat,defect);saving=true;
+  if(!defect){
+    const typed=$('#sNote').value.trim();
+    if(typed){defect=typed;learn(P.cat,defect)}
+    else if(P.defect){defect=P.defect}
+    else return toast('اختر عنوان الملاحظة أو اكتبه بالأسفل');
+  }
+  if(!P.sev)P.sev=autoSev(P.cat,defect);saving=true;
   const rd=readPayload(),descEl=$('#sDesc'),recEl=$('#sRec'),descIn=descEl.value.trim(),recIn=recEl.value.trim();
   try{let u;
     if(P.editId){const i=S.obs.findIndex(x=>x.id===P.editId),old=S.obs[i],o=Object.assign(plain(old),{floor:P.floor,room:P.room,category:P.cat,severity:P.sev||'',defect,note:$('#sDetail').value.trim(),readings:rd,photos:P.photos.slice(),orig:origFor(P.photos,Object.assign({},old.orig||{},P.anOrig||{}))});
@@ -877,9 +888,32 @@ async function openReport(){
 async function exportReportHtml(){
   toast('جارٍ تجهيز ملف التقرير…');
   const body=await buildReportMarkup(true);
-  const doc=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الفحص — ${h(S.job.no||S.job.client.name||'HIM')}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;background:#f2f2f7;color:#000;margin:0;padding:20px;line-height:1.6}.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px}.rep-card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.rep-card h2{margin:0 0 6px;font-size:20px}.rep-card h3{margin:0 0 10px;font-size:16px;border-bottom:1px solid rgba(60,60,67,.16);padding-bottom:6px}.rep-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;font-size:14px}.rep-meta div{display:flex;flex-direction:column}.rep-meta span{font-size:12px;color:#6c6c70;font-weight:700}.rep-obs{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid rgba(60,60,67,.16)}.rep-obs:first-of-type{border-top:0}.rep-obs-h{display:flex;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:700}.code{color:#007aff;direction:ltr;unicode-bidi:isolate}.sev-txt.high{color:#ff3b30}.sev-txt.medium{color:#ff9500}.sev-txt.low{color:#34c759}.rep-obs-sub{font-size:13.5px;color:#3c3c43}.rep-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.rep-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid rgba(60,60,67,.16)}.rep-legal{font-size:12.5px;color:#6c6c70;white-space:pre-line}@media print{body{background:#fff;padding:0}.rep-card{border:1px solid #d1d5db;box-shadow:none;break-inside:avoid}.rep-obs{break-inside:avoid}}</style></head><body><div class="wrap">${body}</div></body></html>`;
+  const doc=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الفحص — ${h(S.job.no||S.job.client.name||'HIM')}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;background:#f2f2f7;color:#000;margin:0;padding:20px;line-height:1.6}.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px}.rep-card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.rep-card h2{margin:0 0 6px;font-size:20px}.rep-card h3{margin:0 0 10px;font-size:16px;border-bottom:1px solid rgba(60,60,67,.16);padding-bottom:6px}.rep-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;font-size:14px}.rep-meta div{display:flex;flex-direction:column}.rep-meta span{font-size:12px;color:#6c6c70;font-weight:700}.rep-obs{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid rgba(60,60,67,.16)}.rep-obs:first-of-type{border-top:0}.rep-obs-h{display:flex;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:700}.code{color:#007aff;direction:ltr;unicode-bidi:isolate}.sev-txt.high{color:#ff3b30}.sev-txt.medium{color:#ff9500}.sev-txt.low{color:#34c759}.rep-obs-sub{font-size:13.5px;color:#3c3c43}.rep-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.rep-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid rgba(60,60,67,.16)}.rep-legal{font-size:12.5px;color:#6c6c70;white-space:pre-line}@media print{body{background:#fff;padding:0}.rep-card{border:1px solid #d1d5db;box-shadow:none;break-inside:auto}.rep-obs{break-inside:avoid}}</style></head><body><div class="wrap">${body}</div></body></html>`;
   const fname=`${S.job.no||'HIM'}_report_${S.job.date}.html`;
   await shareFile(new Blob([doc],{type:'text/html;charset=utf-8'}),fname);
+}
+async function exportReportPdf(){
+  if(needJob())return;
+  if(!window.PDF_IO)return toast('وحدة PDF غير محملة');
+  toast('جارٍ إنشاء ملف PDF…',3000);
+  const pdf=await window.PDF_IO.renderReportPdf({
+    job:S.job,obs:sortedObs(),prog:prog(),intro:HS.get().intro,legal:HS.get().legal,
+    inspector:S.job.inspector||SET.name||'—',sevLabel:k=>SEVL[k]||'',fmtRead,evalRead,
+    descOf:descOfObs,sbcOf:dn=>HS.sbcOf(dn),getPhotoUrl:fullUrl
+  });
+  const fname=`${S.job.no||'HIM'}_report_${S.job.date}.pdf`;
+  await shareFile(pdf,fname);
+  toast('✓ تم إنشاء ملف PDF');
+}
+function printReport(){
+  let printed=false;
+  const onPrint=()=>{printed=true};
+  window.addEventListener('afterprint',onPrint,{once:true});
+  try{window.print()}catch(_){}
+  setTimeout(()=>{
+    window.removeEventListener('afterprint',onPrint);
+    if(!printed)toast('إذا منع المتصفح نافذة الطباعة هنا، اضغط «حفظ PDF» أو «HTML»',3600);
+  },650);
 }
 
 /* Viewer & Rotate 90° */
@@ -1022,7 +1056,7 @@ function bind(){const on=(s,ev,fn,ctx)=>{const el=$(s);if(el)el.addEventListener
   vw.addEventListener('touchmove',e=>{if(pz&&e.touches.length===2)setZoom(pz.z*dist(e.touches)/pz.d)},{passive:true});vw.addEventListener('touchend',e=>{if(!e.touches.length)pz=null});
   vw.addEventListener('click',guard('capture(tap)',e=>{if(pinched||e.target.closest('.vtools,.nocam button,#okMark'))return;return shoot()}));
   on('#sheet','click',e=>{if(e.target.id==='sheet')closeSheet();else return sheetClick(e)},'sheet');
-  on('#sBack','click',closeSheet);on('#sDel','click',delObs,'delete');on('#bUndo','click',doUndo,'undo');on('#sSave','click',()=>saveObs(''),'save');
+  on('#sBack','click',closeSheet);on('#sDel','click',delObs,'delete');on('#bUndo','click',doUndo,'undo');on('#sSave','click',()=>saveObs(''),'save');on('#sSaveTop','click',()=>saveObs(''),'save-top');on('#sSaveEdit','click',()=>saveObs(''),'save-edit');
   on('#sNote','keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveObs('')}});
   on('#sCatSearch','input',renderSheet,'cat-search');
   on('#sReadToggle','click',()=>{S.readOpen=!S.readOpen;$('#sReadBox').hidden=!S.readOpen;$('#sReadToggle').classList.toggle('on',S.readOpen);if(S.readOpen)$('#sReadVal').focus()});
@@ -1045,7 +1079,7 @@ function bind(){const on=(s,ev,fn,ctx)=>{const el=$(s);if(el)el.addEventListener
   on('#rXlsxExp','click',exportJobXlsx,'xlsx-job-exp');on('#rXlsxImp','click',()=>$('#fXlsx').click());on('#fXlsx','change',e=>{const f=e.target.files[0];e.target.value='';if(f)return importJobXlsx(f)},'xlsx-job-imp');
   on('#schXlsxExp','click',exportSchemaXlsx,'xlsx-sch-exp');on('#schXlsxImp','click',()=>$('#fSchXlsx').click());on('#fSchXlsx','change',e=>{const f=e.target.files[0];e.target.value='';if(f)return importSchemaXlsx(f)},'xlsx-sch-imp');
   on('#rReport','click',openReport,'report');on('#repClose','click',()=>close_('#repSheet'));
-  on('#repPrint','click',()=>window.print());on('#repHtml','click',exportReportHtml,'report-html');
+  on('#repPdf','click',exportReportPdf,'report-pdf');on('#repPrint','click',printReport,'report-print');on('#repHtml','click',exportReportHtml,'report-html');
   on('#chkSheet','click',e=>{if(e.target.id==='chkSheet')close_('#chkSheet');else return chkSheetClick(e)},'checklist');
   on('#locSheet','click',e=>{if(e.target.id==='locSheet')close_('#locSheet');else return locSheetClick(e)},'loc-switch');
   on('#locNewIn','keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#locNewAdd').click()}});
@@ -1084,5 +1118,5 @@ async function init(){theme(SET.theme);$$('i[data-i]').forEach(e=>e.outerHTML=I(
   if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;let reloaded=false;
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&!S.pending){reloaded=true;location.reload()}});
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update&&r.update()).catch(()=>{})}}
-window.HIM={S,buildZip,openJob,importFile,exportJobXlsx,importJobXlsx,exportSchemaXlsx,importSchemaXlsx,viewer,loadZip,sendDesk,unsent,VER};
+window.HIM={S,buildZip,openJob,importFile,exportJobXlsx,importJobXlsx,exportSchemaXlsx,importSchemaXlsx,exportReportPdf,viewer,loadZip,sendDesk,unsent,VER};
 init().catch(e=>report('init',e));

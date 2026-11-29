@@ -1,5 +1,5 @@
-const C='him-v3.3.0';
-const A=['./','index.html','styles.css?v=3.3.0','app.js?v=3.3.0','xlsx.js?v=3.3.0','schema.js?v=3.3.0','data.js?v=3.3.0','handoff.js?v=3.3.0','config.js','vendor/jszip.min.js?v=3.10.1','manifest.json','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const C='him-v3.4.0';
+const A=['./','index.html','styles.css?v=3.4.0','app.js?v=3.4.0','xlsx.js?v=3.4.0','pdf.js?v=3.4.0','schema.js?v=3.4.0','data.js?v=3.4.0','handoff.js?v=3.4.0','config.js','vendor/jszip.min.js?v=3.10.1','manifest.json','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
