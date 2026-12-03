@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3.4.0">
+<link rel="stylesheet" href="styles.css?v=3.5.0">
 <title>Home Inspector Mobile</title>
 </head>
 <body>
@@ -95,6 +95,9 @@
     <button class="ib" data-close aria-label="إغلاق"><i data-i="x"></i></button>
   </div>
 
+  <div id="unsentAlert" class="unsent-banner" hidden></div>
+  <button type="button" class="btn pri" id="bInstall" hidden><i data-i="plus"></i>تثبيت التطبيق على الشاشة الرئيسية</button>
+
   <details open id="dJob" class="card-s">
     <summary><span id="jobSum">فحص جديد</span><i data-i="down"></i></summary>
     <form class="form" id="setupForm" autocomplete="off">
@@ -135,14 +138,28 @@
   <details id="dJobs" class="card-s">
     <summary><span>الفحوصات المحفوظة</span><i data-i="down"></i></summary>
     <div id="jobList"></div>
-    <button class="btn sm ghost" id="bImport"><i data-i="import"></i>استيراد ملف قديم (ZIP / JSON)</button>
+    <div class="row2 jobs-actions">
+      <button class="btn sm ghost" id="bImport" type="button"><i data-i="import"></i>استيراد ملف</button>
+      <button class="btn sm" id="bExportAll" type="button"><i data-i="zip"></i>نسخة احتياطية للكل</button>
+    </div>
     <div id="storage" class="storage"></div>
   </details>
 
   <details id="dSet" class="card-s">
-    <summary><span>الإعدادات وبنك الملاحظات</span><i data-i="down"></i></summary>
+    <summary><span>الإعدادات وهوية المكتب</span><i data-i="down"></i></summary>
     <form class="form" id="setForm" autocomplete="off">
-      <label>اسم المفتش<input name="name" placeholder="اسمك يظهر في التقرير"></label>
+      <label>اسم المكتب / الجهة الاستشارية<input name="officeName" placeholder="مثال: مكتب ... للاستشارات الهندسية"></label>
+      <label>اسم المفتش / المهندس<input name="name" placeholder="اسمك يظهر في التقرير"></label>
+      <label>رقم عضوية الهيئة السعودية للمهندسين<input name="sceNo" dir="ltr" inputmode="numeric" placeholder="مثال: 123456"></label>
+      <div class="logo-field">
+        <span class="lbl">شعار المكتب (يظهر في تقرير PDF و HTML)</span>
+        <div class="logo-row">
+          <img id="logoPrev" class="logo-prev" hidden alt="شعار المكتب">
+          <button type="button" class="btn sm" id="logoPick"><i data-i="image"></i>اختيار شعار</button>
+          <button type="button" class="btn sm ghost" id="logoClr" hidden>إزالة</button>
+          <input type="file" id="fLogo" accept="image/*" hidden>
+        </div>
+      </div>
       <label class="chk"><span>أصوات التصوير والحفظ</span><input type="checkbox" name="sound"></label>
       <label class="chk"><span>ختم الصور المرسلة (التاريخ · الموقع · الرقم)</span><input type="checkbox" name="stamp"></label>
       <button class="btn pri" type="submit">حفظ الإعدادات</button>
@@ -186,8 +203,8 @@
   <div id="syncInfo" class="syncinfo"></div>
 
   <div class="excel-bar">
-    <button type="button" class="btn sm" id="rXlsxExp"><i data-i="table"></i>تصدير جدول Excel</button>
-    <button type="button" class="btn sm" id="rXlsxImp"><i data-i="upload"></i>رفع Excel (تحديث الوصف والتوصية)</button>
+    <button type="button" class="btn sm" id="rXlsxExp"><i data-i="table"></i>تصدير Excel</button>
+    <button type="button" class="btn sm" id="rXlsxImp"><i data-i="upload"></i>رفع Excel</button>
     <input type="file" id="fXlsx" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
   </div>
 
@@ -330,6 +347,7 @@
     <button class="ib" id="chkClose" aria-label="إغلاق"><i data-i="x"></i></button>
   </div>
   <div class="chk-prog"><i id="chkProgBar"></i></div>
+  <small class="muted">اضغط على البند للتبديل بين: سليم ✓ ← غير متاح / غير مشغّل ← لم يُفحص</small>
   <div id="chkList" class="chk-list"></div>
   <div class="chk-foot">
     <button class="btn pri" id="chkAllOk"><i data-i="check"></i>تعليم المتبقي سليم</button>
@@ -424,11 +442,11 @@ window.addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.
 window.addEventListener('unhandledrejection',function(e){show('Unhandled rejection: '+str(e.reason))});})();
 </script>
 <script src="config.js"></script>
-<script src="handoff.js?v=3.4.0"></script>
-<script src="schema.js?v=3.4.0"></script>
-<script src="data.js?v=3.4.0"></script>
-<script src="xlsx.js?v=3.4.0"></script>
-<script src="pdf.js?v=3.4.0"></script>
-<script src="app.js?v=3.4.0"></script>
+<script src="handoff.js?v=3.5.0"></script>
+<script src="schema.js?v=3.5.0"></script>
+<script src="data.js?v=3.5.0"></script>
+<script src="xlsx.js?v=3.5.0"></script>
+<script src="pdf.js?v=3.5.0"></script>
+<script src="app.js?v=3.5.0"></script>
 </body>
 </html>

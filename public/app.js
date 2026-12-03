@@ -1,5 +1,5 @@
 'use strict';
-const VER='3.4.0';
+const VER='3.5.0';
 const report=(ctx,e)=>{if(e&&e.quiet)return;if(window.__report)window.__report(ctx,e);else console.error(ctx,e)};
 const guard=(ctx,fn)=>function(){try{const r=fn.apply(this,arguments);if(r&&typeof r.then==='function')r.catch(e=>report(ctx,e));return r}catch(e){report(ctx,e)}};
 let zp;const loadZip=()=>window.JSZip?Promise.resolve():zp||(zp=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/jszip.min.js?v=3.10.1';s.onload=res;s.onerror=()=>{zp=null;rej(new Error('تعذر تحميل JSZip'))};document.head.appendChild(s)}));
@@ -7,7 +7,8 @@ const $=s=>document.querySelector(s),$$=s=>Array.prototype.slice.call(document.q
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const LS={get:(k,d)=>{try{const v=localStorage.getItem('him.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('him.'+k,JSON.stringify(v))}catch(e){toast('تعذر الحفظ — الذاكرة ممتلئة')}}};
-const SET=Object.assign({name:'',sound:true,theme:'light',stamp:true},LS.get('set',{}));delete SET.dUrl;delete SET.dKey;delete SET.dAuto;
+const SET=Object.assign({name:'',officeName:'',sceNo:'',officeLogo:'',sound:true,theme:'light',stamp:true},LS.get('set',{}));delete SET.dUrl;delete SET.dKey;delete SET.dAuto;
+let DEV_ID=LS.get('devId','');if(!DEV_ID){DEV_ID=Math.random().toString(36).slice(2,5).toUpperCase().replace(/[^A-Z0-9]/g,'X').padEnd(3,'X');LS.set('devId',DEV_ID)}
 let LIB=LS.get('lib',{}),CNT=LS.get('cnt',{}),RCNT=LS.get('rcnt',{}),RECS=LS.get('recs',{}),DESCS=LS.get('descs',{});
 const S={job:null,obs:[],th:new Map(),urls:new Map(),cur:{floor:'',room:''},pending:null,stream:null,track:null,caps:{},zoom:1,dz:true,torch:false,vw:null,target:'cap',sevFilter:'',listView:'obs',readOpen:false,engOpen:false};
 let DB;
@@ -19,34 +20,24 @@ IC.rotate='<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>';
 IC.table='<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>';
 IC.upload='<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>';
 
-const READ_PRESETS=[['رطوبة','%'],['تكييف','°C'],['جهد','V'],['تأريض','Ω'],['ميلان','mm/m'],['ضغط','bar']];
-const READ_RULES={
-  'رطوبة':{hint:'الحد القياسي للجدران/البلاط: ≤ 12%',check:v=>v>12?['warn','تجاوز الحد القياسي للرطوبة (> 12%) — يشتبه بتسرب نشط']:['ok','ضمن الحد الطبيعي للرطوبة (≤ 12%)']},
-  'تكييف':{hint:'النطاق القياسي لمخرج الهواء: 8–16 °C',check:v=>(v>=6&&v<=16)?['ok','تبريد ضمن النطاق القياسي (6–16 °C)']:['warn','درجة التبريد خارج النطاق القياسي (6–16 °C)']},
-  'جهد':{hint:'النطاق القياسي للجهد: 210–245 V',check:v=>(v>=210&&v<=245)?['ok','الجهد ضمن النطاق القياسي (210–245 V)']:['warn','الجهد خارج الحد المسموح (210–245 V)']},
-  'تأريض':{hint:'مقاومة التأريض المطلوبة: ≤ 5 Ω',check:v=>v<=5?['ok','مقاومة التأريض مقبولة (≤ 5 Ω)']:['warn','مقاومة التأريض مرتفعة (> 5 Ω) — يلزم فحص']},
-  'ميلان':{hint:'التسامح القياسي للميلان: ≤ 2 mm/m',check:v=>v<=2?['ok','الميلان ضمن حد التسامح (≤ 2 mm/m)']:['warn','تجاوز التسامح المسموح (> 2 mm/m)']},
-  'ضغط':{hint:'الضغط التشغيلي: 2–6 bar (الاختبار 6–10 bar)',check:v=>v<1.5?['warn','ضعف في ضغط خط المياه (< 1.5 bar)']:v>10?['warn','ضغط مرتفع يتجاوز حد الأمان (> 10 bar)']:['ok','الضغط ضمن النطاق المقبول']}
-};
-function evalRead(rd){
-  if(!rd)return null;
-  const lbl=(rd.label||'').trim(),valStr=String(rd.value==null?'':rd.value).trim();
-  const key=Object.keys(READ_RULES).find(k=>lbl.indexOf(k)>=0);
-  if(!key)return null;
-  const rule=READ_RULES[key],num=parseFloat(valStr.replace(/[^0-9.\-]/g,''));
-  if(!valStr||isNaN(num))return {cls:'',text:rule.hint};
-  const r=rule.check(num);return {cls:r[0],text:r[1]};
-}
+const readRules=()=>HS.get().readRules||[];
+const evalRead=rd=>HS.evalRead(rd);
 const rk=(f,r)=>f+'\u0001'+r;
-const isDone=(f,r)=>!!(S.job&&((S.job.done||[]).indexOf(rk(f,r))>=0||S.obs.some(o=>o.floor===f&&o.room===r)));
-const markDone=(f,r)=>{const j=S.job;if(!j)return;j.done=j.done||[];if(j.done.indexOf(rk(f,r))<0)j.done.push(rk(f,r))};
+const isNaRoom=(f,r)=>!!(S.job&&(S.job.naRooms||[]).indexOf(rk(f,r))>=0);
+const isDone=(f,r)=>!!(S.job&&((S.job.done||[]).indexOf(rk(f,r))>=0||isNaRoom(f,r)||S.obs.some(o=>o.floor===f&&o.room===r)));
+const markDone=(f,r)=>{const j=S.job;if(!j)return;j.done=j.done||[];const k=rk(f,r);if(j.done.indexOf(k)<0)j.done.push(k);if(j.naRooms)j.naRooms=j.naRooms.filter(x=>x!==k)};
+const toggleNaRoom=(f,r)=>{const j=S.job;if(!j)return false;j.naRooms=j.naRooms||[];const k=rk(f,r),i=j.naRooms.indexOf(k);if(i>=0){j.naRooms.splice(i,1);return false}j.naRooms.push(k);if(j.done)j.done=j.done.filter(x=>x!==k);return true};
 const prog=()=>{const R=S.job?S.job.rooms:[];return [R.filter(r=>isDone(r.f,r.r)).length,R.length]};
 const chkOk=(f,r)=>((S.job&&S.job.chk)||{})[rk(f,r)]||[];
-const chkState=(f,r,it)=>S.obs.some(o=>o.floor===f&&o.room===r&&o.category===it)?'obs':chkOk(f,r).indexOf(it)>=0?'ok':'';
+const chkNa=(f,r)=>((S.job&&S.job.na)||{})[rk(f,r)]||[];
+const chkState=(f,r,it)=>S.obs.some(o=>o.floor===f&&o.room===r&&o.category===it)?'obs':chkOk(f,r).indexOf(it)>=0?'ok':chkNa(f,r).indexOf(it)>=0?'na':'';
 const chkCount=(f,r)=>{const L=roomCats(r);return [L.filter(it=>chkState(f,r,it)).length,L.length]};
+const naRoomsList=()=>{if(!S.job)return[];return (S.job.rooms||[]).filter(r=>isNaRoom(r.f,r.r)).map(r=>`${r.f} › ${r.r}`)};
+const naItemsList=()=>{if(!S.job||!S.job.na)return[];const out=[];Object.keys(S.job.na).forEach(k=>{const [f,r]=k.split('\u0001');(S.job.na[k]||[]).forEach(it=>out.push(`${f} › ${r}: ${it}`))});return out};
 const fmtRead=rd=>rd&&rd.value!=null&&String(rd.value).trim()?`${rd.label||'قراءة'}: ${rd.value}${rd.unit?' '+rd.unit:''}`:'';
 const isCustomObs=(cat,defect)=>!HS.obsOf(cat).some(x=>x.t===defect)||HS.allItems().indexOf(cat)<0;
 const descOfObs=o=>o.description||DESCS[o.defect]||HS.descOf(o.defect)||'';
+const savePending=()=>{const P=S.pending;if(S.job&&P&&!P.editId&&P.photos&&P.photos.length){LS.set('pending',{jobId:S.job.id,photos:P.photos.slice(),anOrig:P.anOrig||{},floor:P.floor||S.cur.floor,room:P.room||S.cur.room,cat:P.cat||null,note:P.note||''})}else{LS.set('pending',null)}};
 let WL=null;const wake=async()=>{try{if(navigator.wakeLock&&!WL&&!document.hidden){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}};
 
 /* In-app dialogs */
@@ -120,9 +111,19 @@ function toggleSpeech(btn,inp){
 /* Jobs */
 async function openJob(id){await finishUndo();const j=await get('jobs',id);if(!j)return false;S.job=j;LS.set('lastJob',id);S.obs=(await byJob('obs',id)).sort(byCode);S.urls.forEach(u=>URL.revokeObjectURL(u));S.urls.clear();S.pending=null;
   S.th=new Map((await byJob('thumbs',id)).map(t=>[t.id,recBlob(t,'t')]));
-  const used=new Set([].concat(...S.obs.map(o=>o.photos.concat(Object.values(o.orig||{})))));
+  const savedPend=LS.get('pending',null);
+  const keepPend=(savedPend&&savedPend.jobId===id&&Array.isArray(savedPend.photos)&&savedPend.photos.length)?savedPend:null;
+  const pendIds=keepPend?keepPend.photos.concat(Object.values(keepPend.anOrig||{})):[];
+  const used=new Set([].concat(...S.obs.map(o=>o.photos.concat(Object.values(o.orig||{}))),pendIds));
   for(const pid of used)if(!S.th.has(pid)){const r=await get('photos',pid);if(r)S.th.set(pid,recBlob(r,'t')||recBlob(r,''))}
   for(const pid of await keysByJob('photos',id))if(!used.has(pid))await delPhoto(pid);
+  if(keepPend){
+    const validPhotos=keepPend.photos.filter(pid=>S.th.has(pid));
+    if(validPhotos.length){
+      S.pending={photos:validPhotos,anOrig:keepPend.anOrig||{},floor:keepPend.floor||'',room:keepPend.room||'',cat:keepPend.cat||null,note:keepPend.note||''};
+      toast(`تمت استعادة ${validPhotos.length} صورة غير محفوظة`,2600);
+    }else LS.set('pending',null);
+  }
   S.cur=Object.assign({floor:(j.rooms[0]||{}).f||'الأرضي',room:(j.rooms[0]||{}).r||'عام'},j.cur||{});refresh();return true}
 const saveJob=()=>S.job&&put('jobs',plain(S.job));
 const touch=()=>{if(S.job){S.job.changedAt=Date.now();return saveJob()}};
@@ -131,26 +132,40 @@ function url(pid){if(!S.urls.has(pid)){const b=S.th.get(pid);if(!b)return'';S.ur
 async function fullUrl(pid){const k=pid+'f';if(!S.urls.has(k)){const b=recBlob(await get('photos',pid),'');if(!b)return url(pid);S.urls.set(k,URL.createObjectURL(b))}return S.urls.get(k)}
 
 let setupType='فيلا',newMode=false;
-const jobNo=n=>'HIM-'+new Date().getFullYear()+'-'+String(n).padStart(3,'0');
+const jobNo=n=>'HIM-'+new Date().getFullYear()+'-'+DEV_ID+'-'+String(n).padStart(3,'0');
 function fillSetup(){const f=$('#setupForm'),j=newMode?null:S.job;f.reset();const v=j?Object.assign({},j.client,j.property):{};setupType=j?j.property.type:'فيلا';
   Object.keys(v).forEach(k=>{if(f.elements[k])f.elements[k].value=v[k]==null?'':v[k]});typeChips();setupDir='ground';dirChips(!j);$('#jobNo').textContent=j?(j.no||'—'):jobNo(LS.get('jobNo',0)+1);
   $('#setupBtn').innerHTML=j?I('check')+'حفظ التعديلات':I('camera')+'ابدأ الفحص الآن';$('#jobSum').textContent=j?'بيانات الفحص الحالي':'فحص جديد (اختر نوع العقار وابدأ)';
   $('#jobMetaSub').textContent=j?(j.no||j.property.type)+' · '+(j.client.name||'بدون اسم'):'بداية سريعة';
   $('#dRooms').hidden=!j}
 let setupDir='ground';
-const dirChips=on=>{$('#dirWrap').hidden=!on;$('#dirChips').innerHTML=[['ground','من الأرضي للأعلى'],['top','من الأعلى للأرضي']].map(x=>`<button type="button" class="chip ${x[0]===setupDir?'on':''}" data-dir="${x[0]}">${x[1]}</button>`).join('')};
-const typeChips=()=>{$('#typeChips').innerHTML=TYPES.map(t=>`<button type="button" class="chip ${t===setupType?'on':''}" data-type="${t}">${t}</button>`).join('')};
+const dirChips=on=>{$('#dirWrap').hidden=!on;$('#dirChips').innerHTML=[['ground','من الأرضي للأعلى'],['top','من الأعلى للأرضي']].map(x=>`<button type="button" class="chip ${x[0]===setupDir?'on':''}" data-dir="${h(x[0])}">${h(x[1])}</button>`).join('')};
+const typeChips=()=>{$('#typeChips').innerHTML=TYPES.map(t=>`<button type="button" class="chip ${t===setupType?'on':''}" data-type="${h(t)}">${h(t)}</button>`).join('')};
 function setupVals(){const f=$('#setupForm'),v=k=>f.elements[k]?f.elements[k].value.trim():'',p=(!newMode&&S.job)||{client:{},property:{}};
   return {client:{name:v('name'),phone:v('phone')},property:{type:setupType,city:v('city'),district:v('district'),age:v('age'),area:v('area'),floors:v('floors'),beds:v('beds'),baths:v('baths')},date:p.date||today(),inspector:p.inspector||SET.name||''}}
 function gen(p){const d=TDEF[p.type],n=(x,y)=>x===''||x==null?y:+x;return genRooms(p.type,n(p.floors,d[0]),n(p.beds,d[1]),n(p.baths,d[2]))}
 async function submitSetup(e){e.preventDefault();const V=setupVals();
   if(!newMode&&S.job){Object.assign(S.job,V);await saveJob();refresh();toast('تم حفظ البيانات');close_('#jobp');return}
   const n=LS.get('jobNo',0)+1;LS.set('jobNo',n);const j=Object.assign({id:uid(),created:Date.now(),no:jobNo(n)},V,{rooms:setupDir==='top'?flipR(gen(V.property)):gen(V.property),seq:1});await put('jobs',j);newMode=false;await openJob(j.id);close_('#jobp');toast('بدأ الفحص — '+(j.client.name||j.property.type));camStart()}
-async function openJobPanel(fresh){newMode=fresh||!S.job;fillSetup();$('#dJob').open=true;renderRooms();await renderJobs();renderSettings();open_('#jobp')}
+async function openJobPanel(fresh){newMode=fresh||!S.job;fillSetup();$('#dJob').open=true;renderRooms();await renderJobs();renderSettings();await renderUnsentAlert();open_('#jobp')}
+async function renderUnsentAlert(showToast){
+  const el=$('#unsentAlert');
+  const jobs=await all('jobs'),obs=await all('obs'),cnt={};
+  obs.forEach(o=>cnt[o.jobId]=(cnt[o.jobId]||0)+1);
+  const now=Date.now(),day=24*3600e3;
+  const stale=jobs.filter(j=>(cnt[j.id]||0)>0&&(j.changedAt||j.created||0)>Math.max(j.sentAt||0,j.zipAt||0)&&(now-(j.changedAt||j.created||0))>day);
+  if(el){
+    if(stale.length){
+      el.hidden=false;
+      el.innerHTML=`${I('dot')}<span>لديك ${stale.length} فحص لم يُرسل أو يُنسخ احتياطياً منذ أكثر من 24 ساعة — يُنصح بالإرسال أو أخذ نسخة احتياطية الآن.</span>`;
+    }else el.hidden=true;
+  }
+  if(showToast&&stale.length)toast(`⚠ لديك ${stale.length} فحص غير مُرسل منذ أكثر من 24 ساعة`,4200);
+}
 async function renderJobs(){const jobs=(await all('jobs')).sort((a,b)=>b.created-a.created),obs=await all('obs'),cnt={};obs.forEach(o=>cnt[o.jobId]=(cnt[o.jobId]||0)+1);
-  $('#jobList').innerHTML=jobs.length?jobs.map(j=>`<div class="job ${S.job&&j.id===S.job.id?'cur':''}"><button class="jb" data-open="${j.id}"><b>${h(j.client.name||'بدون اسم')}${S.job&&j.id===S.job.id?' (الحالي)':''}</b><small>${h(j.no||'')} · ${h(j.property.type)} · ${h(j.date)} · ${cnt[j.id]||0} ملاحظة</small></button><button class="ib" data-del="${j.id}" aria-label="حذف">${I('trash')}</button></div>`).join(''):`<div class="empty">${I('folder')}<b>لا توجد فحوصات بعد</b></div>`;$('#jobList').insertAdjacentHTML('afterbegin',`<button class="btn pri" id="bNew">${I('plus')}فحص جديد</button>`);storage()}
+  $('#jobList').innerHTML=jobs.length?jobs.map(j=>`<div class="job ${S.job&&j.id===S.job.id?'cur':''}"><button class="jb" data-open="${h(j.id)}"><b>${h(j.client.name||'بدون اسم')}${S.job&&j.id===S.job.id?' (الحالي)':''}</b><small>${h(j.no||'')} · ${h(j.property.type)} · ${h(j.date)} · ${cnt[j.id]||0} ملاحظة</small></button><button class="ib" data-del="${h(j.id)}" aria-label="حذف">${I('trash')}</button></div>`).join(''):`<div class="empty">${I('folder')}<b>لا توجد فحوصات بعد</b></div>`;$('#jobList').insertAdjacentHTML('afterbegin',`<button class="btn pri" id="bNew">${I('plus')}فحص جديد</button>`);storage()}
 async function jobsClick(e){if(e.target.closest('#bNew')){newMode=true;fillSetup();$('#dJob').open=true;$('#jobp .sbody').scrollTop=0;return}const b=e.target.closest('[data-open],[data-del]');if(!b)return;const d=b.dataset;
-  if(d.del){if(!(await uiConfirm('سيتم حذف هذا الفحص وجميع صوره وملاحظاته نهائياً من الجهاز.','حذف الفحص؟',{okText:'حذف نهائي',danger:true})))return;for(const o of await byJob('obs',d.del))await del('obs',o.id);for(const k of await keysByJob('photos',d.del))await delPhoto(k);for(const k of await keysByJob('thumbs',d.del))await del('thumbs',k);await del('jobs',d.del);if(S.job&&S.job.id===d.del){S.job=null;S.obs=[];refresh();openJobPanel(true);return}renderJobs();return}
+  if(d.del){if(!(await uiConfirm('سيتم حذف هذا الفحص وجميع صوره وملاحظاته نهائياً من الجهاز.','حذف الفحص؟',{okText:'حذف نهائي',danger:true})))return;for(const o of await byJob('obs',d.del))await del('obs',o.id);for(const k of await keysByJob('photos',d.del))await delPhoto(k);for(const k of await keysByJob('thumbs',d.del))await del('thumbs',k);await del('jobs',d.del);const sp=LS.get('pending',null);if(sp&&sp.jobId===d.del)LS.set('pending',null);if(S.job&&S.job.id===d.del){S.job=null;S.obs=[];S.pending=null;refresh();openJobPanel(true);return}renderJobs();renderUnsentAlert();return}
   await openJob(d.open);close_('#jobp');toast(S.job.client.name||'تم فتح الفحص')}
 
 function floors(){if(!S.job)return[];const fs=[];S.job.rooms.forEach(r=>fs.includes(r.f)||fs.push(r.f));S.obs.forEach(o=>fs.includes(o.floor)||fs.push(o.floor));return fs}
@@ -186,7 +201,7 @@ function strip(){const P=S.pending,n=P?P.photos.length:0,ed=!!(P&&P.editId),st=$
   bd.classList.toggle('has-photos',n>0||ed);
   $('#doneN').textContent=n||'';
   $('#doneLbl').textContent=n||ed?'تم':'تدوين';
-  if(n||ed)st.innerHTML=(ed?`<span class="code">${h(P.code)}</span>`:'')+P.photos.map((id,i)=>`<div class="th"><img src="${url(id)}" data-vi="${i}" alt="صورة ${i+1}"><button class="x" data-rmph="${id}" aria-label="إزالة">${I('x')}</button><button class="pn" data-anno="${id}" aria-label="تحديد على الصورة">${I('pen')}</button></div>`).join('')+`<button class="clr" id="stClr" aria-label="تجاهل الكل">${I('trash')}</button>`}
+  if(n||ed)st.innerHTML=(ed?`<span class="code">${h(P.code)}</span>`:'')+P.photos.map((id,i)=>`<div class="th"><img src="${h(url(id))}" data-vi="${i}" alt="صورة ${i+1}"><button class="x" data-rmph="${h(id)}" aria-label="إزالة">${I('x')}</button><button class="pn" data-anno="${h(id)}" aria-label="تحديد على الصورة">${I('pen')}</button></div>`).join('')+`<button class="clr" id="stClr" aria-label="تجاهل الكل">${I('trash')}</button>`}
 
 function camMsg(e){const n=e&&e.name;$('#noCamT').textContent=n==='NotAllowedError'?'تم رفض إذن الكاميرا':n==='NotFoundError'?'لا توجد كاميرا مباشرة':'الكاميرا المباشرة غير متاحة';
   $('#noCamS').textContent=n==='NotAllowedError'?'اسمح بالكاميرا من إعدادات المتصفح، أو التقط بكاميرا الجهاز / الألبوم':!window.isSecureContext?'يلزم فتح الموقع عبر HTTPS لتشغيل البث المباشر — يمكنك استخدام كاميرا الجهاز أو الألبوم':'يمكنك التقاط الصور بكاميرا الجهاز، الاستيراد من الألبوم، أو تدوين الملاحظات مباشرة';$('#noCam').hidden=false}
@@ -216,9 +231,9 @@ let shooting=false;
 async function shoot(){if(needJob())return;if(!S.stream||!$('#vid').videoWidth){S.target='cap';$('#fCam').click();return}if(shooting)return;shooting=true;flash();try{const p=await grab();if(p)await addShot(p)}finally{shooting=false}}
 const isQuota=e=>e&&(e.name==='QuotaExceededError'||/quota|space/i.test(e.message||''));
 async function storePhoto(p){const id=uid(),jobId=S.job.id;try{await put('photos',{id,jobId,buf:await toBuf(p.blob)});await put('thumbs',{id,jobId,tbuf:await toBuf(p.thumb)})}catch(e){await del('photos',id).catch(()=>{});if(isQuota(e)){toast('⚠ ذاكرة الجهاز ممتلئة — أرسل الفحص للكمبيوتر واحذف الفحوصات القديمة',5000);throw Object.assign(new Error('storage full'),{quiet:true})}throw e}S.th.set(id,p.thumb);return id}
-async function addShot(p){const id=await storePhoto(p);if(!S.pending)S.pending={photos:[],cat:null,note:''};S.pending.photos.push(id);strip()}
-async function discard(){if(!S.pending)return;if(S.pending.editId)return cancelEdit();for(const id of S.pending.photos)await delPhoto(id);S.pending=null;strip()}
-async function rmPending(id){const P=S.pending;P.photos=P.photos.filter(x=>x!==id);if(!(P.editId&&P.orig.indexOf(id)>=0))await delPhoto(id);if(!P.photos.length&&!P.editId)S.pending=null;strip()}
+async function addShot(p){const id=await storePhoto(p);if(!S.pending)S.pending={photos:[],cat:null,note:''};S.pending.photos.push(id);savePending();strip()}
+async function discard(){if(!S.pending)return;if(S.pending.editId)return cancelEdit();for(const id of S.pending.photos)await delPhoto(id);S.pending=null;savePending();strip()}
+async function rmPending(id){const P=S.pending;P.photos=P.photos.filter(x=>x!==id);if(!(P.editId&&P.orig.indexOf(id)>=0))await delPhoto(id);if(!P.photos.length&&!P.editId)S.pending=null;savePending();strip()}
 const nextCode=()=>'DEF-'+String(S.job.seq).padStart(2,'0');
 
 /* Walking flow */
@@ -254,8 +269,9 @@ function renderLocSheet(){
       rs.forEach(r=>{
         const on=f===S.cur.floor&&r.r===S.cur.room;
         const c=S.obs.filter(o=>o.floor===f&&o.room===r.r).length;
+        const na=isNaRoom(f,r.r);
         const dn=isDone(f,r.r);
-        const meta=[c?c+' ملاحظة':'',dn?'✓ تم':''].filter(Boolean).join(' · ');
+        const meta=[c?c+' ملاحظة':'',na?'غير متاح':dn?'✓ تم':''].filter(Boolean).join(' · ');
         html+=`<button type="button" class="loc-row ${on?'on':''}" data-loc-f="${h(f)}" data-loc-r="${h(r.r)}"><span>${h(r.r)}</span><span class="loc-meta">${h(meta||'لم يُفحص')}</span></button>`;
       });
     }
@@ -292,18 +308,19 @@ async function locSheetClick(e){
   refresh();saveJob();close_('#locSheet');
 }
 
-/* Single-tap Room Checklist Sheet */
+/* Single-tap Room Checklist Sheet (cycles: unchecked -> ok -> N/A -> unchecked) */
 function renderChk(){
   if(!S.job)return;
   const f=S.cur.floor,r=S.cur.room,L=roomCats(r),c=chkCount(f,r);
   $('#chkTitle').textContent=`قائمة التحقق — ${r}`;
-  $('#chkSub').textContent=`${f} · تم فحص ${c[0]} من ${c[1]} بند`;
+  $('#chkSub').textContent=`${f} · مكتمل ${c[0]} من ${c[1]} بند`;
   $('#chkProgBar').style.width=(c[1]?Math.round(c[0]*100/c[1]):0)+'%';
   $('#chkList').innerHTML=L.map(it=>{
     const st=chkState(f,r,it);
     const obsN=st==='obs'?S.obs.filter(o=>o.floor===f&&o.room===r&&o.category===it).length:0;
-    const lbl=st==='obs'?`${obsN} ملاحظة`:st==='ok'?'سليم ✓':'لم يُفحص';
-    return `<button type="button" class="chk-row ${st==='ok'?'is-ok':st==='obs'?'is-obs':''}" data-chkit="${h(it)}"><span>${h(it)}</span><span class="chk-state">${lbl}</span></button>`;
+    const lbl=st==='obs'?`${obsN} ملاحظة`:st==='ok'?'سليم ✓':st==='na'?'غير متاح / غير مشغّل':'لم يُفحص';
+    const cls=st==='ok'?'is-ok':st==='obs'?'is-obs':st==='na'?'is-na':'';
+    return `<button type="button" class="chk-row ${cls}" data-chkit="${h(it)}"><span>${h(it)}</span><span class="chk-state">${lbl}</span></button>`;
   }).join('');
   $('#chkAllOk').disabled=c[0]>=c[1];
 }
@@ -319,9 +336,13 @@ async function chkSheetClick(e){
     markDone(f,r);await touch();refresh();renderChk();toast('✓ تم تعليم جميع البنود المتبقية سليم');return;
   }
   const it=b.dataset.chkit;if(!it)return;
-  if(chkState(f,r,it)==='obs')return toast('هذا البند مرصودة عليه ملاحظة في الغرفة');
-  const j=S.job;j.chk=j.chk||{};const k=rk(f,r),A=j.chk[k]=j.chk[k]||[],idx=A.indexOf(it);
-  if(idx>=0)A.splice(idx,1);else A.push(it);
+  const curSt=chkState(f,r,it);
+  if(curSt==='obs')return toast('هذا البند مرصودة عليه ملاحظة في الغرفة');
+  const j=S.job;j.chk=j.chk||{};j.na=j.na||{};
+  const k=rk(f,r),A=j.chk[k]=j.chk[k]||[],N=j.na[k]=j.na[k]||[];
+  if(curSt===''){A.push(it)}
+  else if(curSt==='ok'){const i=A.indexOf(it);if(i>=0)A.splice(i,1);if(N.indexOf(it)<0)N.push(it)}
+  else if(curSt==='na'){const i=N.indexOf(it);if(i>=0)N.splice(i,1)}
   const c=chkCount(f,r);if(c[1]&&c[0]===c[1]&&!isDone(f,r))markDone(f,r);
   await touch();refresh();renderChk();buzz(8);
 }
@@ -336,7 +357,7 @@ function updateReadHint(){
   const ev=evalRead({label:$('#sReadLbl').value,value:$('#sReadVal').value,unit:$('#sReadUnit').value});
   const el=$('#sReadHint');if(!el)return;
   if(!ev){el.textContent='';el.className='read-hint';return}
-  el.textContent=ev.text;el.className='read-hint'+(ev.cls?' '+ev.cls:'');
+  el.textContent=ev.text+(ev.source?' ('+ev.source+')':'');el.className='read-hint'+(ev.cls?' '+ev.cls:'');
 }
 
 function openDone(){
@@ -369,7 +390,7 @@ function renderSheet(){const P=S.pending,ed=!!P.editId,ch=(a,on,v)=>`<button cla
   $('#sCode').textContent=ed?P.code:nextCode();
   $('#sLocLabel').textContent=`${P.floor} › ${P.room}`;
   $('#sDel').hidden=!ed;
-  $('#sThumbs').innerHTML=P.photos.map((id,i)=>`<div class="th"><img src="${url(id)}" data-vi="${i}" alt="صورة ${i+1}"><button class="x" data-rmph="${id}" aria-label="إزالة">${I('x')}</button><button class="pn" data-anno="${id}" aria-label="تحديد على الصورة">${I('pen')}</button></div>`).join('')+`<button class="addph" data-addph="1">${I('plus')}<span>صورة</span></button>`;
+  $('#sThumbs').innerHTML=P.photos.map((id,i)=>`<div class="th"><img src="${h(url(id))}" data-vi="${i}" alt="صورة ${i+1}"><button class="x" data-rmph="${h(id)}" aria-label="إزالة">${I('x')}</button><button class="pn" data-anno="${h(id)}" aria-label="تحديد على الصورة">${I('pen')}</button></div>`).join('')+`<button class="addph" data-addph="1">${I('plus')}<span>صورة</span></button>`;
   const fl=floors();$('#sFloors').hidden=fl.length<2;$('#sFloors').innerHTML=fl.map(f=>ch('fl',f===P.floor,f)).join('');
   const rs=S.job.rooms.filter(r=>r.f===P.floor).map(r=>r.r);if(P.room&&rs.indexOf(P.room)<0)rs.unshift(P.room);
   $('#sRooms').innerHTML=rs.map(r=>ch('rm',r===P.room,r)).join('')+`<button class="chip add" data-rm="">+ غرفة</button>`;
@@ -395,7 +416,7 @@ function renderSheet(){const P=S.pending,ed=!!P.editId,ch=(a,on,v)=>`<button cla
     $('#sCats').innerHTML=list.map(c=>{
       const st=chkState(P.floor,P.room,c);
       const cls=st==='obs'?' has-obs':st==='ok'?' is-ok':'';
-      const mk=st==='obs'?'<span class="cmk" aria-label="مرصود">●</span>':st==='ok'?'<span class="cmk" aria-label="سليم">✓</span>':'';
+      const mk=st==='obs'?'<span class="cmk" aria-label="مرصود">●</span>':st==='ok'?'<span class="cmk" aria-label="سليم">✓</span>':st==='na'?'<span class="cmk" aria-label="غير متاح">—</span>':'';
       return `<button class="cbtn${cls}" data-cat="${h(c)}">${mk}${h(c)}</button>`;
     }).join('')+`<button class="cbtn more" data-catx="1">＋ بند آخر</button>`;
   }
@@ -410,43 +431,44 @@ function renderSheet(){const P=S.pending,ed=!!P.editId,ch=(a,on,v)=>`<button cla
   $('#sReadToggle').classList.toggle('on',S.readOpen);
   $('#sEngBox').hidden=!P.cat||!S.engOpen;
   $('#sEngToggle').classList.toggle('on',S.engOpen||!!($('#sDesc').value.trim()||$('#sRec').value.trim()||P.act));
-  $('#sReadPresets').innerHTML=READ_PRESETS.map((p,i)=>`<button type="button" class="chip" data-rpre="${i}">${h(p[0])} (${h(p[1])})</button>`).join('');
+  const rRules=readRules();
+  $('#sReadPresets').innerHTML=rRules.map((p,i)=>`<button type="button" class="chip" data-rpre="${i}">${h(p.label)} (${h(p.unit)})</button>`).join('');
   $('#sActChips').innerHTML=(HS.get().actions||[]).map(a=>`<button type="button" class="chip${P.act===a?' on':''}" data-act="${h(a)}">${h(a)}</button>`).join('');
   if(P.cat){
-    const sbc=HS.sbcOf(HS.discOf(P.cat));
+    const sbc=HS.sbcOf(HS.discOf(P.cat),P.defect||'');
     $('#sDesc').placeholder=sbc?`الوصف الهندسي الفني (مرجع ${sbc})…`:'الوصف الهندسي الفني (يُعبّأ تلقائياً أو من Excel)…';
     $('#sRec').placeholder=HS.recOf(P.defect||'',P.cat)||'التوصية الهندسية (تُعبّأ تلقائياً أو من Excel)…';
   }
 
-  $('#sSev').innerHTML=SEV.map(s=>`<button type="button" class="sv-seg ${s[0]}${P.sev===s[0]?' on':''}" data-sev="${s[0]}">${s[1]}</button>`).join('');
+  $('#sSev').innerHTML=SEV.map(s=>`<button type="button" class="sv-seg ${h(s[0])}${P.sev===s[0]?' on':''}" data-sev="${h(s[0])}">${h(s[1])}</button>`).join('');
 
   let L=P.cat?defs(P.cat):[];if(P.cat&&P.defect&&L.indexOf(P.defect)<0)L=[P.defect].concat(L);
   $('#sDefs').innerHTML=L.map(d=>{
     const s=autoSev(P.cat,d);
-    const sTxt=s&&SEVL[s]?`<span class="tsev ${s}">${h(SEVL[s])}</span>`:'';
+    const sTxt=s&&SEVL[s]?`<span class="tsev ${h(s)}">${h(SEVL[s])}</span>`:'';
     return `<button class="tbtn ${d===P.defect?'on':''}" data-def="${h(d)}"><span>${h(d)}</span>${d===P.defect?I('check'):sTxt}</button>`;
   }).join('');
 
   setTimeout(()=>['#sFloors','#sRooms'].forEach(s=>{const c=$(s+' .on');if(c&&c.scrollIntoView)c.scrollIntoView({inline:'center',block:'nearest'})}),0)}
 
-function setLoc(f,r){const P=S.pending;P.floor=f;P.room=r;if(!P.editId){S.cur.floor=f;S.cur.room=r;refresh();saveJob()}if(P.cat&&!P.editId&&roomCats(r).indexOf(P.cat)<0)P.cat=null}
+function setLoc(f,r){const P=S.pending;P.floor=f;P.room=r;if(!P.editId){S.cur.floor=f;S.cur.room=r;savePending();refresh();saveJob()}if(P.cat&&!P.editId&&roomCats(r).indexOf(P.cat)<0)P.cat=null}
 async function sheetClick(e){const P=S.pending;if(!P)return;const an=e.target.closest('[data-anno]');if(an)return annoOpen(an.dataset.anno);const vi=e.target.closest('[data-vi]');if(vi)return viewPending(+vi.dataset.vi);
   const x=e.target.closest('[data-rmph]');if(x){await rmPending(x.dataset.rmph);if(S.pending)renderSheet();else close_('#sheet');return}
   if(e.target.closest('[data-addph]'))return addMore();
   if(e.target.closest('[data-repeat]')){const lr=lastRec();if(!lr)return;P.cat=lr.category;if(!P.sev)P.sev=lr.severity||'';if(lr.note)$('#sDetail').value=lr.note;return saveObs(lr.defect)}
-  if(e.target.closest('[data-rpre]')){const p=READ_PRESETS[+e.target.closest('[data-rpre]').dataset.rpre];if(p){$('#sReadLbl').value=p[0];$('#sReadUnit').value=p[1];updateReadHint();$('#sReadVal').focus()}return}
+  if(e.target.closest('[data-rpre]')){const p=readRules()[+e.target.closest('[data-rpre]').dataset.rpre];if(p){$('#sReadLbl').value=p.label;$('#sReadUnit').value=p.unit;updateReadHint();$('#sReadVal').focus()}return}
   if(e.target.closest('[data-act]')){const a=e.target.closest('[data-act]').dataset.act;P.act=P.act===a?'':a;buzz(8);renderSheet();return}
-  if(e.target.closest('[data-catx]')){const o=[];HS.get().disciplines.forEach(dd=>{o.push({grp:dd.n});dd.items.forEach(i=>o.push(i))});const v=await pick('كل البنود',o,null,'بند مستحدث جديد…');const c=v&&(v.add||v);if(c){if(P._prevCat&&c!==P._prevCat&&obsT(c).indexOf(P.defect)<0)P.defect='';P.cat=c;renderSheet()}return}
+  if(e.target.closest('[data-catx]')){const o=[];HS.get().disciplines.forEach(dd=>{o.push({grp:dd.n});dd.items.forEach(i=>o.push(i))});const v=await pick('كل البنود',o,null,'بند مستحدث جديد…');const c=v&&(v.add||v);if(c){if(P._prevCat&&c!==P._prevCat&&obsT(c).indexOf(P.defect)<0)P.defect='';P.cat=c;savePending();renderSheet()}return}
   const t=e.target.closest('[data-fl],[data-rm],[data-cat],[data-def],[data-sev],[data-rc]');if(!t)return;const d=t.dataset;
   if(d.fl!=null){const r=S.job.rooms.find(r=>r.f===d.fl);setLoc(d.fl,r?r.r:'عام');renderSheet()}
   else if(d.rm!=null){let r=d.rm;if(!r){const v=await pick('غرفة جديدة — '+P.floor,HS.spacesOf(P.floor).filter(x=>!/\(مرقمة\)/.test(x)&&!S.job.rooms.some(q=>q.f===P.floor&&q.r===x)),null,'اسم الغرفة…');r=v&&(v.add||v);if(!r)return;S.job.rooms.push({f:P.floor,r});saveJob()}setLoc(P.floor,r);renderSheet()}
-  else if(d.cat!=null){if(!d.cat){P._prevCat=P.cat;P.cat=null}else{if(P._prevCat&&d.cat!==P._prevCat&&obsT(d.cat).indexOf(P.defect)<0)P.defect='';P.cat=d.cat}buzz(8);renderSheet()}
+  else if(d.cat!=null){if(!d.cat){P._prevCat=P.cat;P.cat=null}else{if(P._prevCat&&d.cat!==P._prevCat&&obsT(d.cat).indexOf(P.defect)<0)P.defect='';P.cat=d.cat}savePending();buzz(8);renderSheet()}
   else if(d.rc!=null){const r=(S.rc||[])[+d.rc];if(!r)return;P.cat=r.c;if(!P.sev)P.sev=r.s||'';return saveObs(r.d)}
   else if(d.sev!=null){P.sev=P.sev===d.sev?'':d.sev;buzz(8);renderSheet()}
   else if(d.def!=null)return saveObs(d.def)}
 
 function addMore(){stopSpeech();close_('#sheet');close_('#list');strip();camStart();toast('التقط الصورة ثم اضغط «تم»')}
-function closeSheet(){stopSpeech();close_('#sheet');if(S.pending){if(S.pending.editId)cancelEdit();else if(!S.pending.photos.length){S.pending=null;strip()}}}
+function closeSheet(){stopSpeech();close_('#sheet');if(S.pending){if(S.pending.editId)cancelEdit();else if(!S.pending.photos.length){S.pending=null;savePending();strip()}}}
 async function cancelEdit(){const P=S.pending;if(!P||!P.editId)return;S.pending=null;strip();for(const id of P.photos)if(P.orig.indexOf(id)<0)await delPhoto(id)}
 async function delObs(){const P=S.pending;if(!P||!P.editId||!(await uiConfirm(`هل تريد حذف الملاحظة ${P.code} وصورها نهائياً؟`,'حذف الملاحظة؟',{okText:'حذف',danger:true})))return;S.pending=null;S.obs=S.obs.filter(x=>x.id!==P.editId);close_('#sheet');strip();refresh();
   await del('obs',P.editId);for(const id of new Set(P.orig.concat(P.photos)))await delPhoto(id);await touch();refresh();toast('تم حذف الملاحظة')}
@@ -457,7 +479,7 @@ function autofill(o){
   o.recommendation=(ov&&ov.r)||HS.recOf(o.defect,o.category)||o.recommendation||'';
   o.trade=(ov&&ov.t)||(d&&d.trade)||o.trade||'';
   o.discipline=dn;
-  o.sbc=HS.sbcOf(dn)||o.sbc||'';
+  o.sbc=HS.sbcOf(dn,o.defect)||'';
   o.action=(e&&e.a)||o.action||'';
   return o;
 }
@@ -492,9 +514,9 @@ async function saveObs(defect){const P=S.pending;if(!P||!P.cat||saving)return;
       if(recIn)o.recommendation=recIn;
       await put('obs',o);S.obs.push(o);S.job.seq++;await saveJob();
       u={revert:async()=>{await del('obs',o.id);S.obs=S.obs.filter(x=>x.id!==o.id);if(S.job.seq===seq+1){S.job.seq=seq;await saveJob()}
-        if(S.pending&&S.pending.editId){for(const id of o.photos)await delPhoto(id)}else{S.pending=S.pending||{photos:[],cat:null};S.pending.photos=o.photos.concat(S.pending.photos)}}}}
+        if(S.pending&&S.pending.editId){for(const id of o.photos)await delPhoto(id)}else{S.pending=S.pending||{photos:[],cat:null};S.pending.photos=o.photos.concat(S.pending.photos);savePending()}}}}
     bump(RCNT,roomKind(P.room),P.cat);LS.set('rcnt',RCNT);bump(CNT,P.cat,defect);bump(CNT,roomKind(P.room)+'|'+P.cat,defect);LS.set('cnt',CNT);
-    S.pending=null;await touch();close_('#sheet');refresh();okMark();showUndo(u);if(S.obs.length%10===0)storage()}finally{saving=false}}
+    S.pending=null;savePending();await touch();close_('#sheet');refresh();okMark();showUndo(u);if(S.obs.length%10===0)storage()}finally{saving=false}}
 
 /* Undo (3.5s) */
 let UN=null;
@@ -529,11 +551,13 @@ function renderEngSummary(){
   const badReads=L.map(o=>({o,ev:evalRead(o.readings)})).filter(x=>x.ev&&x.ev.cls==='warn');
 
   const byDisc=new Map();
-  HS.discNames().forEach(n=>byDisc.set(n,{n,tot:0,high:0,med:0,low:0,sbc:HS.sbcOf(n)}));
+  HS.discNames().forEach(n=>byDisc.set(n,{n,tot:0,high:0,med:0,low:0,sbcs:new Set()}));
   L.forEach(o=>{
     const dn=o.discipline||HS.discOf(o.category)||'مستحدثات الميدان';
-    if(!byDisc.has(dn))byDisc.set(dn,{n:dn,tot:0,high:0,med:0,low:0,sbc:o.sbc||HS.sbcOf(dn)||''});
+    if(!byDisc.has(dn))byDisc.set(dn,{n:dn,tot:0,high:0,med:0,low:0,sbcs:new Set()});
     const d=byDisc.get(dn);d.tot++;
+    const code=o.sbc||HS.sbcOf(dn,o.defect)||'';
+    if(code)d.sbcs.add(code);
     if(o.severity==='high')d.high++;else if(o.severity==='medium')d.med++;else if(o.severity==='low')d.low++;
   });
   const activeDiscs=[...byDisc.values()].filter(d=>d.tot>0).sort((a,b)=>b.tot-a.tot);
@@ -550,11 +574,12 @@ function renderEngSummary(){
   </div>`;
 
   out+=`<div class="eng-card">
-    <h3>توزيع التخصصات ومرجعية الكود (SBC)</h3>
+    <h3>توزيع التخصصات ومراجع الكود المرتبطة بالعيوب</h3>
     ${activeDiscs.length?activeDiscs.map(d=>{
       const w=tot?Math.round(d.tot*100/tot):0;
+      const sbcList=[...d.sbcs].slice(0,3).join(' · ');
       return `<div class="eng-disc-row">
-        <div class="eng-disc-top"><b>${h(d.n)} ${d.sbc?`<small class="code">(${h(d.sbc)})</small>`:''}</b><span class="tnum"><b>${d.tot}</b> (${w}%)</span></div>
+        <div class="eng-disc-top"><b>${h(d.n)} ${sbcList?`<small class="code">(${h(sbcList)})</small>`:''}</b><span class="tnum"><b>${d.tot}</b> (${w}%)</span></div>
         <div class="eng-bar"><i style="width:${w}%"></i></div>
         <div class="eng-disc-sub">عالية: ${d.high} · متوسطة: ${d.med} · منخفضة: ${d.low}</div>
       </div>`;
@@ -566,8 +591,8 @@ function renderEngSummary(){
     <div class="eng-disc-sub">بنود/ملاحظات مستحدثة بالميدان: <b class="tnum">${customObs.length}</b> · ملاحظات ينقصها وصف أو توصية: <b class="tnum">${missingDoc}</b></div>
     <p class="muted" style="margin:0">يمكنك تصدير جدول Excel الآن؛ جميع البنود المستحدثة بالأسفل مستخرجة وثابتة، فقط عبّئ الوصف والتوصية وأعد رفعه.</p>
     <div class="row2">
-      <button type="button" class="btn sm pri" data-eng-xlsx="exp">${I('table')}تصدير جدول Excel</button>
-      <button type="button" class="btn sm" data-eng-xlsx="imp">${I('upload')}رفع ملف Excel</button>
+      <button type="button" class="btn sm pri" data-eng-xlsx="exp">${I('table')}تصدير Excel</button>
+      <button type="button" class="btn sm" data-eng-xlsx="imp">${I('upload')}رفع Excel</button>
     </div>
   </div>`;
 
@@ -585,10 +610,12 @@ function renderRoomsMatrix(){
     return `<div class="rm-floor"><div class="rm-fhead"><span>${h(f)}</span><span class="tnum">${doneInF}/${rs.length}</span></div>`+
       rs.map(r=>{
         const obsN=S.obs.filter(o=>o.floor===f&&o.room===r.r).length;
+        const na=isNaRoom(f,r.r);
         const dn=isDone(f,r.r);
-        const stCls=obsN?'obs':dn?'ok':'';
-        const stTxt=obsN?`${obsN} ملاحظة`:dn?'سليم ✓':'لم يُفحص';
-        return `<div class="rm-item"><button type="button" class="rm-go" data-rmgo-f="${h(f)}" data-rmgo-r="${h(r.r)}"><b>${h(r.r)}</b><span class="rm-st ${stCls}">${stTxt}</span></button>${!dn&&!obsN?`<button type="button" class="rm-okbtn" data-rmok-f="${h(f)}" data-rmok-r="${h(r.r)}">سليم ✓</button>`:''}</div>`;
+        const stCls=obsN?'obs':na?'na':dn?'ok':'';
+        const stTxt=obsN?`${obsN} ملاحظة`:na?'غير متاح':dn?'سليم ✓':'لم يُفحص';
+        const btns=!obsN?(!dn?`<button type="button" class="rm-okbtn" data-rmok-f="${h(f)}" data-rmok-r="${h(r.r)}">سليم ✓</button><button type="button" class="rm-nabtn" data-rmna-f="${h(f)}" data-rmna-r="${h(r.r)}">غير متاح</button>`:na?`<button type="button" class="rm-nabtn" data-rmna-f="${h(f)}" data-rmna-r="${h(r.r)}">إلغاء</button>`:''):'';
+        return `<div class="rm-item"><button type="button" class="rm-go" data-rmgo-f="${h(f)}" data-rmgo-r="${h(r.r)}"><b>${h(r.r)}</b><span class="rm-st ${stCls}">${stTxt}</span></button>${btns}</div>`;
       }).join('')+`</div>`;
   }).join('');
 }
@@ -597,7 +624,12 @@ async function roomsMatrixClick(e){
   const okB=e.target.closest('[data-rmok-f]');
   if(okB){
     const f=okB.dataset.rmokF,r=okB.dataset.rmokR;
-    markDone(f,r);await saveJob();refresh();renderRoomsMatrix();toast(`✓ تم تعليم ${r} سليم`);return;
+    markDone(f,r);await touch();refresh();renderRoomsMatrix();toast(`✓ تم تعليم ${r} سليم`);return;
+  }
+  const naB=e.target.closest('[data-rmna-f]');
+  if(naB){
+    const f=naB.dataset.rmnaF,r=naB.dataset.rmnaR;
+    const isNowNa=toggleNaRoom(f,r);await touch();refresh();renderRoomsMatrix();toast(isNowNa?`تم تعليم ${r} غير متاح`:`أُعيدت ${r} لقائمة الفحص`);return;
   }
   const goB=e.target.closest('[data-rmgo-f]');
   if(goB){
@@ -622,10 +654,10 @@ function renderList(){syncInfo();
   const pg=prog();
   $('#gInfo').textContent=`${S.obs.length} ملاحظة · ${pg[0]}/${pg[1]} غرفة`;
   $('#gList').innerHTML=L.length?L.map(o=>{const k=o.floor+'\u0001'+o.room,hd=k!==g?`<div class="lgh">${h(o.floor)} › <b>${h(o.room)}</b><span>${n[k]}</span></div>`:'';g=k;
-    const thumb=o.photos[0]?`<div class="tw"><img src="${url(o.photos[0])}" referrerpolicy="no-referrer" alt="${h(o.code)}" data-view="${o.id}">${o.photos.length>1?`<span class="n">${o.photos.length}</span>`:''}</div>`:`<div class="tw no-img">${I('edit')}</div>`;
-    const sevTxt=SEVL[o.severity]?`<span class="sev-txt ${o.severity}">${h(SEVL[o.severity])}</span> · `:'';
+    const thumb=o.photos[0]?`<div class="tw"><img src="${h(url(o.photos[0]))}" referrerpolicy="no-referrer" alt="${h(o.code)}" data-view="${h(o.id)}">${o.photos.length>1?`<span class="n">${o.photos.length}</span>`:''}</div>`:`<div class="tw no-img">${I('edit')}</div>`;
+    const sevTxt=SEVL[o.severity]?`<span class="sev-txt ${h(o.severity)}">${h(SEVL[o.severity])}</span> · `:'';
     const rdTxt=fmtRead(o.readings);
-    return hd+`<div class="ocard" data-id="${o.id}">${thumb}<div class="cb"><div class="tt">${h(o.defect||o.category)}</div><div class="mt"><b class="code">${o.code}</b> · ${sevTxt}${h(o.category)}${rdTxt?' · '+h(rdTxt):''}${o.note?' · '+h(o.note):''}</div></div><span class="chev">${I('chev')}</span></div>`}).join(''):`<div class="empty">${I('camera')}<b>${q||sf?'لا توجد نتائج مطابقة':'لا توجد ملاحظات بعد'}</b><span>${q||sf?'جرّب تغيير الفلتر أو البحث':'صوّر العيب أو اضغط «تدوين» لاختيار البند'}</span></div>`}
+    return hd+`<div class="ocard" data-id="${h(o.id)}">${thumb}<div class="cb"><div class="tt">${h(o.defect||o.category)}</div><div class="mt"><b class="code">${h(o.code)}</b> · ${sevTxt}${h(o.category)}${rdTxt?' · '+h(rdTxt):''}${o.note?' · '+h(o.note):''}</div></div><span class="chev">${I('chev')}</span></div>`}).join(''):`<div class="empty">${I('camera')}<b>${q||sf?'لا توجد نتائج مطابقة':'لا توجد ملاحظات بعد'}</b><span>${q||sf?'جرّب تغيير الفلتر أو البحث':'صوّر العيب أو اضغط «تدوين» لاختيار البند'}</span></div>`}
 function listClick(e){const v=e.target.closest('[data-view]');if(v){const o=S.obs.find(x=>x.id===v.dataset.view);if(o&&o.photos.length)return viewer(o.photos,0)}const c=e.target.closest('.ocard');if(c)openEdit(c.dataset.id)}
 
 /* Excel (.xlsx) Round-Trip: Site Observations & Master Catalog */
@@ -687,7 +719,7 @@ async function exportJobXlsx(){
   const L=sortedObs();
   const rows1=L.map(o=>{
     const dn=o.discipline||HS.discOf(o.category)||'مستحدثات الميدان';
-    const sbc=o.sbc||HS.sbcOf(dn)||'';
+    const sbc=o.sbc||HS.sbcOf(dn,o.defect)||'';
     const src=isCustomObs(o.category,o.defect)?'مستحدث ميدانياً':'أساسي';
     return [
       o.code,o.floor,o.room,dn,o.category,o.defect,src,
@@ -773,17 +805,21 @@ async function importJobXlsx(f){
       const fl=iFl>=0&&String(row[iFl]||'').trim()?String(row[iFl]).trim():S.cur.floor;
       const rm=iRm>=0&&String(row[iRm]||'').trim()?String(row[iRm]).trim():S.cur.room;
       const newO=autofill({id:uid(),jobId:S.job.id,code:code||nextCode(),floor:fl,room:rm,category:item,severity:sevRaw?HS.sevKey(sevRaw):autoSev(item,defect),defect,note,description:desc,recommendation:rec,action:act,trade,sbc,readings:{},photos:[],orig:{},taken_at:new Date().toISOString()});
-      if(desc)newO.description=desc;if(rec)newO.recommendation=rec;
+      if(desc)newO.description=desc;if(rec)newO.recommendation=rec;if(sbc)newO.sbc=sbc;
       if(!code)S.job.seq++;
       await put('obs',newO);S.obs.push(newO);added++;
       catEntries.push({disc:newO.discipline||disc,item,defect,sev:newO.severity,act:newO.action,trade:newO.trade,desc,rec});
     }
   }
-  mergeCatalogUpdates(catEntries);
+  let catUpdated=0;
+  if(catEntries.length){
+    const alsoGlobal=await uiConfirm('هل تريد أيضاً اعتماد الأوصاف والتوصيات والخطورة الجديدة كافتراضي في بنك التطبيق لكل الفحوصات القادمة؟\n(اضغط «هذا الفحص فقط» لإبقاء البنك العام كما هو بدون تعديل)','تحديث بنك الملاحظات العام؟',{okText:'تحديث البنك العام',cancelText:'هذا الفحص فقط'});
+    if(alsoGlobal)catUpdated=mergeCatalogUpdates(catEntries);
+  }
   if(added)await saveJob();
   await touch();refresh();
   if(!$('#list').hidden){if(S.listView==='eng')renderEngSummary();else if(S.listView==='rooms')renderRoomsMatrix();else renderList()}
-  toast(`✓ تم التحديث: ${updated} ملاحظة${added?' · إضافة '+added:''}`,3200);
+  toast(`✓ تم التحديث: ${updated} ملاحظة${added?' · إضافة '+added:''}${catUpdated?' · تحديث البنك العام':''}`,3400);
 }
 
 async function exportSchemaXlsx(){
@@ -847,7 +883,7 @@ async function importSchemaXlsx(f){
 /* Instant Field Report Preview & Standalone HTML/PDF Export */
 const blobToDataUrl=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
 async function buildReportMarkup(embedDataUrls){
-  const j=S.job,L=sortedObs(),pg=prog();
+  const j=S.job,L=sortedObs(),pg=prog(),naR=naRoomsList(),naI=naItemsList();
   const cHigh=L.filter(o=>o.severity==='high').length,cMed=L.filter(o=>o.severity==='medium').length,cLow=L.filter(o=>o.severity==='low').length;
   const obsHtml=[];
   for(const o of L){
@@ -856,27 +892,32 @@ async function buildReportMarkup(embedDataUrls){
       let src='';
       if(embedDataUrls){const r=await get('photos',pid);const b=recBlob(r,'');if(b)src=await blobToDataUrl(b)}
       else src=await fullUrl(pid);
-      if(src)imgs.push(`<img src="${src}" referrerpolicy="no-referrer" alt="${h(o.code)}">`);
+      if(src)imgs.push(`<img src="${h(src)}" referrerpolicy="no-referrer" alt="${h(o.code)}">`);
     }
-    const rd=fmtRead(o.readings),ev=evalRead(o.readings),desc=descOfObs(o),dn=o.discipline||HS.discOf(o.category)||'',sbc=o.sbc||HS.sbcOf(dn)||'';
+    const rd=fmtRead(o.readings),ev=evalRead(o.readings),desc=descOfObs(o),dn=o.discipline||HS.discOf(o.category)||'',sbc=o.sbc||HS.sbcOf(dn,o.defect)||'';
     obsHtml.push(`<div class="rep-obs">
-      <div class="rep-obs-h"><b class="code">${h(o.code)}</b><span>${h(o.floor)} › ${h(o.room)}</span><span>· ${h(o.category)}</span>${sbc?`<span class="code">(${h(sbc)})</span>`:''}${SEVL[o.severity]?`<span class="sev-txt ${o.severity}">· ${h(SEVL[o.severity])}</span>`:''}</div>
+      <div class="rep-obs-h"><b class="code">${h(o.code)}</b><span>${h(o.floor)} › ${h(o.room)}</span><span>· ${h(o.category)}</span>${sbc?`<span class="code">(${h(sbc)})</span>`:''}${SEVL[o.severity]?`<span class="sev-txt ${h(o.severity)}">· ${h(SEVL[o.severity])}</span>`:''}</div>
       <div><b>${h(o.defect)}</b>${o.note?' — '+h(o.note):''}</div>
       ${desc?`<div class="rep-obs-sub"><b>الوصف الهندسي:</b> ${h(desc)}</div>`:''}
-      ${rd?`<div class="rep-obs-sub"><b>قراءة القياس:</b> ${h(rd)}${ev?' — '+h(ev.text):''}</div>`:''}
+      ${rd?`<div class="rep-obs-sub"><b>قراءة القياس:</b> ${h(rd)}${ev?' — '+h(ev.text)+(ev.source?' ('+h(ev.source)+')':''):''}</div>`:''}
       ${o.recommendation?`<div class="rep-obs-sub"><b>التوصية:</b> ${h(o.recommendation)}${o.action?' ['+h(o.action)+']':''}${o.trade?' ('+h(o.trade)+')':''}</div>`:''}
       ${imgs.length?`<div class="rep-photos">${imgs.join('')}</div>`:''}
     </div>`);
   }
+  const brandHtml=(SET.officeName||SET.officeLogo)?`<div class="rep-brand"><div>${SET.officeName?`<b>${h(SET.officeName)}</b>`:''}${SET.sceNo?`<div class="rep-obs-sub">عضوية الهيئة السعودية للمهندسين: <span class="code">${h(SET.sceNo)}</span></div>`:''}</div>${SET.officeLogo?`<img class="rep-logo" src="${h(SET.officeLogo)}" alt="شعار المكتب">`:''}</div>`:'';
   const meta=[
     ['رقم الفحص',j.no||'—'],['نوع العقار',j.property.type],['العميل',j.client.name||'—'],['تاريخ الفحص',j.date],
     ['الموقع',[j.property.city,j.property.district].filter(Boolean).join(' - ')||'—'],['المفتش',j.inspector||SET.name||'—'],
     ['الغرف المفحوصة',`${pg[0]} من ${pg[1]}`],['الملاحظات',`${L.length} (عالية: ${cHigh} · متوسطة: ${cMed} · منخفضة: ${cLow})`]
   ];
-  return `<div class="rep-card"><h2>تقرير الفحص العقاري الميداني</h2><p class="rep-obs-sub">${h(HS.get().intro)}</p>
+  const naHtml=(naR.length||naI.length)?`<div class="rep-card"><h3>فراغات وبنود تعذّر فحصها أو غير مشغّلة</h3>${naR.length?`<div class="rep-obs-sub"><b>فراغات غير متاحة:</b> ${h(naR.join('، '))}</div>`:''}${naI.length?`<div class="rep-obs-sub"><b>بنود غير متاحة / غير مشغّلة:</b> ${h(naI.join('، '))}</div>`:''}</div>`:'';
+  const signHtml=`<div class="rep-card"><h3>اعتماد المهندس الفاحص</h3><div class="rep-sign"><div class="rep-obs-sub"><div><b>المكتب / الجهة:</b> ${h(SET.officeName||'—')}</div><div><b>المفتش:</b> ${h(j.inspector||SET.name||'—')}</div><div><b>عضوية هيئة المهندسين:</b> ${h(SET.sceNo||'—')}</div><div><b>التاريخ:</b> ${h(j.date||'—')}</div></div><div class="rep-stamp">التوقيع والختم الرسمي</div></div></div>`;
+  return `<div class="rep-card">${brandHtml}<h2>تقرير الفحص العقاري الميداني</h2><p class="rep-obs-sub">${h(HS.get().intro)}</p>
     <div class="rep-meta">${meta.map(m=>`<div><span>${h(m[0])}</span><b>${h(m[1])}</b></div>`).join('')}</div></div>
     <div class="rep-card"><h3>الملاحظات المرصودة (${L.length})</h3>${obsHtml.length?obsHtml.join(''):'<p class="rep-obs-sub">لا توجد ملاحظات مسجلة.</p>'}</div>
-    <div class="rep-card"><h3>نطاق الفحص وإخلاء المسؤولية</h3><div class="rep-legal">${h(HS.get().legal)}</div></div>`;
+    ${naHtml}
+    <div class="rep-card"><h3>نطاق الفحص وإخلاء المسؤولية</h3><div class="rep-legal">${h(HS.get().legal)}</div></div>
+    ${signHtml}`;
 }
 async function openReport(){
   if(needJob())return;
@@ -888,7 +929,7 @@ async function openReport(){
 async function exportReportHtml(){
   toast('جارٍ تجهيز ملف التقرير…');
   const body=await buildReportMarkup(true);
-  const doc=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الفحص — ${h(S.job.no||S.job.client.name||'HIM')}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;background:#f2f2f7;color:#000;margin:0;padding:20px;line-height:1.6}.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px}.rep-card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.rep-card h2{margin:0 0 6px;font-size:20px}.rep-card h3{margin:0 0 10px;font-size:16px;border-bottom:1px solid rgba(60,60,67,.16);padding-bottom:6px}.rep-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;font-size:14px}.rep-meta div{display:flex;flex-direction:column}.rep-meta span{font-size:12px;color:#6c6c70;font-weight:700}.rep-obs{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid rgba(60,60,67,.16)}.rep-obs:first-of-type{border-top:0}.rep-obs-h{display:flex;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:700}.code{color:#007aff;direction:ltr;unicode-bidi:isolate}.sev-txt.high{color:#ff3b30}.sev-txt.medium{color:#ff9500}.sev-txt.low{color:#34c759}.rep-obs-sub{font-size:13.5px;color:#3c3c43}.rep-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.rep-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid rgba(60,60,67,.16)}.rep-legal{font-size:12.5px;color:#6c6c70;white-space:pre-line}@media print{body{background:#fff;padding:0}.rep-card{border:1px solid #d1d5db;box-shadow:none;break-inside:auto}.rep-obs{break-inside:avoid}}</style></head><body><div class="wrap">${body}</div></body></html>`;
+  const doc=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الفحص — ${h(S.job.no||S.job.client.name||'HIM')}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;background:#f2f2f7;color:#000;margin:0;padding:20px;line-height:1.6}.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px}.rep-card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.rep-card h2{margin:0 0 6px;font-size:20px}.rep-card h3{margin:0 0 10px;font-size:16px;border-bottom:1px solid rgba(60,60,67,.16);padding-bottom:6px}.rep-brand{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(60,60,67,.16)}.rep-brand b{font-size:16px;color:#007aff}.rep-logo{max-height:56px;max-width:160px;object-fit:contain;border-radius:8px;border:1px solid rgba(60,60,67,.16);padding:4px}.rep-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;font-size:14px}.rep-meta div{display:flex;flex-direction:column}.rep-meta span{font-size:12px;color:#6c6c70;font-weight:700}.rep-obs{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid rgba(60,60,67,.16)}.rep-obs:first-of-type{border-top:0}.rep-obs-h{display:flex;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:700}.code{color:#007aff;direction:ltr;unicode-bidi:isolate}.sev-txt.high{color:#ff3b30}.sev-txt.medium{color:#ff9500}.sev-txt.low{color:#34c759}.rep-obs-sub{font-size:13.5px;color:#3c3c43}.rep-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.rep-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid rgba(60,60,67,.16)}.rep-legal{font-size:12.5px;color:#6c6c70;white-space:pre-line}.rep-sign{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rep-stamp{border:1.5px dashed #d1d5db;border-radius:10px;min-height:90px;display:flex;align-items:center;justify-content:center;color:#6c6c70;font-weight:700}@media print{body{background:#fff;padding:0}.rep-card{border:1px solid #d1d5db;box-shadow:none;break-inside:auto}.rep-obs{break-inside:avoid}}</style></head><body><div class="wrap">${body}</div></body></html>`;
   const fname=`${S.job.no||'HIM'}_report_${S.job.date}.html`;
   await shareFile(new Blob([doc],{type:'text/html;charset=utf-8'}),fname);
 }
@@ -898,8 +939,11 @@ async function exportReportPdf(){
   toast('جارٍ إنشاء ملف PDF…',3000);
   const pdf=await window.PDF_IO.renderReportPdf({
     job:S.job,obs:sortedObs(),prog:prog(),intro:HS.get().intro,legal:HS.get().legal,
-    inspector:S.job.inspector||SET.name||'—',sevLabel:k=>SEVL[k]||'',fmtRead,evalRead,
-    descOf:descOfObs,sbcOf:dn=>HS.sbcOf(dn),getPhotoUrl:fullUrl
+    inspector:S.job.inspector||SET.name||'—',
+    office:{name:SET.officeName||'',sceNo:SET.sceNo||'',logoDataUrl:SET.officeLogo||''},
+    naRooms:naRoomsList(),naItems:naItemsList(),
+    sevLabel:k=>SEVL[k]||'',fmtRead,evalRead,
+    descOf:descOfObs,sbcOf:(dn,def)=>HS.sbcOf(dn,def),getPhotoUrl:fullUrl
   });
   const fname=`${S.job.no||'HIM'}_report_${S.job.date}.pdf`;
   await shareFile(pdf,fname);
@@ -969,25 +1013,74 @@ function annoBind(){const cv=$('#aCv');let raf=0;const rd=()=>{cancelAnimationFr
   $('#anno').addEventListener('click',e=>{if(!AN)return;const t=e.target.closest('[data-tool]'),c=e.target.closest('[data-col]');if(t)AN.tool=t.dataset.tool;if(c)AN.col=c.dataset.col;if(t||c)annoUI()})}
 
 /* Export (him-1) & Import */
-async function exportPhoto(d,o,k){const big=(d.byteLength||d.size||0)>450*1024;if(SET.stamp===false&&!big)return d;
+const MAX_IMPORT_BYTES=250*1024*1024;
+async function exportPhoto(d,o,k,alreadyStamped){
+  const big=(d.byteLength||d.size||0)>450*1024;
+  const doStamp=SET.stamp!==false&&!alreadyStamped;
+  if(!doStamp&&!big)return d;
   const b=d instanceof Blob?d:new Blob([d],{type:'image/jpeg'}),u=URL.createObjectURL(b),im=new Image();
   try{await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(new Error('decode'));im.src=u});
     const W=im.naturalWidth,H=im.naturalHeight,kk=Math.min(1,1600/Math.max(W,H)),cv=document.createElement('canvas');cv.width=Math.round(W*kk);cv.height=Math.round(H*kk);const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);
-    if(SET.stamp!==false){const fs=Math.max(14,Math.round(cv.width/48)),pad=Math.round(fs*.55),t=[(o.taken_at||'').slice(0,10),o.floor+' › '+o.room,o.code+(o.photos.length>1?' ('+k+')':'')].filter(Boolean).join('  ·  ');
+    if(doStamp){const fs=Math.max(14,Math.round(cv.width/48)),pad=Math.round(fs*.55),t=[(o.taken_at||'').slice(0,10),o.floor+' › '+o.room,o.code+(o.photos.length>1?' ('+k+')':'')].filter(Boolean).join('  ·  ');
       x.font=`600 ${fs}px "Segoe UI",Tahoma,Arial,sans-serif`;x.direction='rtl';x.textBaseline='middle';const tw=Math.min(cv.width-2*pad,x.measureText(t).width+2*pad),bh=fs+2*pad;
       x.fillStyle='rgba(0,0,0,.55)';x.fillRect(cv.width-tw-pad,cv.height-bh-pad,tw,bh);x.fillStyle='#fff';x.textAlign='right';x.fillText(t,cv.width-2*pad,cv.height-pad-bh/2,cv.width-4*pad)}
     const out=await new Promise(res=>cv.toBlob(res,'image/jpeg',.78));cv.width=cv.height=1;return out||d}
   catch(e){return d}finally{URL.revokeObjectURL(u)}}
-async function buildZip(){await loadZip();const j=S.job,z=new JSZip(),items=[];
-  for(const o of sortedObs()){const dn=o.discipline||HS.discOf(o.category)||'',sbc=o.sbc||HS.sbcOf(dn)||'',desc=descOfObs(o),ph=o.photos.length?o.photos:[null];for(let i=0;i<ph.length;i++){const pid=ph[i],file=pid?`photos/${o.code}_${i+1}.jpg`:'';if(pid){const r=await get('photos',pid);const d=r&&(r.buf||r.blob);if(d)z.file(file,await exportPhoto(d,o,i+1),{createFolders:false,binary:true})}
-    items.push({file,drive_url:'',floor:o.floor,location:o.room,sort_tag:o.category,field_note:[o.defect,o.note].filter(Boolean).join(' '),code:o.code,severity:o.severity||'',defect:o.defect||'',description:desc,recommendation:o.recommendation||'',trade:o.trade||'',readings:o.readings||{},taken_at:o.taken_at,group_id:o.id,
-      item:o.category||'',discipline:dn,sbc,action:o.action||''})}}
-  z.file('field-data.json',JSON.stringify({schema:'him-1',app:'HIM '+VER,job_no:j.no||'',client:j.client,property:j.property,rooms_done:j.rooms.filter(r=>isDone(r.f,r.r)).map(r=>({floor:r.f,room:r.r,notes:S.obs.filter(o=>o.floor===r.f&&o.room===r.r).length,checked_ok:chkOk(r.f,r.r)})),inspector:j.inspector||SET.name,exported_at:new Date().toISOString(),drive_folder:'',items},null,2));
+
+async function buildZip(targetJob,targetObs){
+  await loadZip();
+  const j=targetJob||S.job;
+  const obsList=targetObs?targetObs.slice().sort(byCode):sortedObs();
+  const z=new JSZip(),items=[];
+  const jDone=j.done||[],jNaR=j.naRooms||[],jChk=j.chk||{},jNa=j.na||{};
+  const roomIsNa=(f,r)=>jNaR.indexOf(rk(f,r))>=0;
+  const roomIsDone=(f,r)=>jDone.indexOf(rk(f,r))>=0||roomIsNa(f,r)||obsList.some(o=>o.floor===f&&o.room===r);
+  for(const o of obsList){
+    const dn=o.discipline||HS.discOf(o.category)||'',sbc=o.sbc||HS.sbcOf(dn,o.defect)||'',desc=descOfObs(o),ph=o.photos.length?o.photos:[null];
+    for(let i=0;i<ph.length;i++){
+      const pid=ph[i],file=pid?`photos/${o.code}_${i+1}.jpg`:'';
+      if(pid){const r=await get('photos',pid);const d=r&&(r.buf||r.blob);if(d)z.file(file,await exportPhoto(d,o,i+1,!!o.stamped),{createFolders:false,binary:true})}
+      items.push({file,drive_url:'',floor:o.floor,location:o.room,sort_tag:o.category,field_note:[o.defect,o.note].filter(Boolean).join(' '),code:o.code,severity:o.severity||'',defect:o.defect||'',description:desc,recommendation:o.recommendation||'',trade:o.trade||'',readings:o.readings||{},taken_at:o.taken_at,group_id:o.id,
+        item:o.category||'',discipline:dn,sbc,action:o.action||''});
+    }
+  }
+  const roomsDone=(j.rooms||[]).filter(r=>roomIsDone(r.f,r.r)).map(r=>({
+    floor:r.f,room:r.r,status:roomIsNa(r.f,r.r)?'na':'done',
+    notes:obsList.filter(o=>o.floor===r.f&&o.room===r.r).length,
+    checked_ok:jChk[rk(r.f,r.r)]||[],na_items:jNa[rk(r.f,r.r)]||[]
+  }));
+  z.file('field-data.json',JSON.stringify({schema:'him-1',app:'HIM '+VER,job_id:j.id,job_no:j.no||'',photos_stamped:SET.stamp!==false,office:{name:SET.officeName||'',sceNo:SET.sceNo||''},client:j.client,property:j.property,rooms_done:roomsDone,inspector:j.inspector||SET.name,exported_at:new Date().toISOString(),drive_folder:'',items},null,2));
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  z.file('report.csv','\ufeff'+[['الرمز','الدور','الغرفة','التخصص','البند','الملاحظة','الوصف الهندسي','التوصية','القراءة','الخطورة','نوع الإجراء','الجهة','مرجع الكود','عدد الصور','الوقت'].map(q).join(',')].concat(sortedObs().map(o=>{const dn=o.discipline||HS.discOf(o.category)||'';return [o.code,o.floor,o.room,dn,o.category,[o.defect,o.note].filter(Boolean).join(' '),descOfObs(o),o.recommendation||'',fmtRead(o.readings),SEVL[o.severity]||'',o.action||'',o.trade||'',o.sbc||HS.sbcOf(dn)||'',o.photos.length,fmtT(o.taken_at)].map(q).join(',')})).join('\r\n'));return z.generateAsync({type:'blob',compression:'STORE',mimeType:'application/zip'})}
+  z.file('report.csv','\ufeff'+[['الرمز','الدور','الغرفة','التخصص','البند','الملاحظة','الوصف الهندسي','التوصية','القراءة','الخطورة','نوع الإجراء','الجهة','مرجع الكود','عدد الصور','الوقت'].map(q).join(',')].concat(obsList.map(o=>{const dn=o.discipline||HS.discOf(o.category)||'';return [o.code,o.floor,o.room,dn,o.category,[o.defect,o.note].filter(Boolean).join(' '),descOfObs(o),o.recommendation||'',fmtRead(o.readings),SEVL[o.severity]||'',o.action||'',o.trade||'',o.sbc||HS.sbcOf(dn,o.defect)||'',o.photos.length,fmtT(o.taken_at)].map(q).join(',')})).join('\r\n'));
+  return z.generateAsync({type:'blob',compression:'STORE',mimeType:'application/zip'});
+}
+
+async function exportAllJobs(){
+  const jobs=await all('jobs');
+  if(!jobs.length)return toast('لا توجد فحوصات محفوظة للنسخ الاحتياطي');
+  toast(`جارٍ تجهيز نسخة احتياطية لـ ${jobs.length} فحص…`,3500);
+  await loadZip();
+  const root=new JSZip(),summary=[];
+  for(const j of jobs){
+    const jObs=await byJob('obs',j.id);
+    const zBlob=await buildZip(j,jObs);
+    const fn=`${(j.no||j.id).replace(/[\\/:*?"<>|\s]+/g,'_')}_${j.date||today()}.zip`;
+    root.file('jobs/'+fn,zBlob,{binary:true});
+    summary.push({id:j.id,no:j.no||'',client:(j.client&&j.client.name)||'',date:j.date||'',observations:jObs.length,file:'jobs/'+fn});
+  }
+  root.file('hschema.json',JSON.stringify(HS.get(),null,1));
+  root.file('backup-manifest.json',JSON.stringify({app:'HIM '+VER,exported_at:new Date().toISOString(),jobs:summary},null,2));
+  const out=await root.generateAsync({type:'blob',compression:'STORE',mimeType:'application/zip'});
+  await shareFile(out,`HIM_backup_all_${today()}.zip`);
+  for(const j of jobs){j.zipAt=Date.now();await put('jobs',plain(j))}
+  if(S.job){S.job.zipAt=Date.now();refresh();syncInfo()}
+  await renderUnsentAlert();
+  toast(`✓ تم حفظ النسخة الاحتياطية (${jobs.length} فحص)`);
+}
+
 async function shareFile(blob,name){let f=null;try{f=new File([blob],name,{type:blob.type})}catch(e){}if(f&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-async function exportZip(){if(!S.obs.length)return toast('لا توجد ملاحظات للتصدير');if(!(await preflight()))return;toast('جارٍ تجهيز ملف ZIP…');const b=await buildZip();await shareFile(b,zipName());S.job.zipAt=Date.now();await saveJob();refresh();syncInfo()}
+async function exportZip(){if(!S.obs.length)return toast('لا توجد ملاحظات للتصدير');if(!(await preflight()))return;toast('جارٍ تجهيز ملف ZIP…');const b=await buildZip();await shareFile(b,zipName());S.job.zipAt=Date.now();await saveJob();refresh();syncInfo();renderUnsentAlert()}
 const zipName=()=>`${S.job.no?S.job.no+'_':'HIM_'}${(S.job.client.name||'job').replace(/[\\/:*?"<>|\s]+/g,'_')}_${S.job.date}.zip`;
 
 /* Handoff to Desktop */
@@ -998,7 +1091,7 @@ async function sendDesk(){if(!S.obs.length)return toast('لا توجد ملاح�
   sending=true;handUI(`<div class="hmsg">${I('send')}<b>جارٍ تجهيز الفحص…</b><span id="hTxt">${S.obs.length} ملاحظة</span></div><div class="hbar"><i id="hBar"></i></div>`);
   try{const blob=await buildZip();$('#hTxt').textContent=`رفع ${mb(blob.size)}…`;
     const r=await HANDOFF.send(blob,{name:zipName(),meta:{job_no:S.job.no||'',client:S.job.client.name||'',items:S.obs.length,app:'HIM '+VER},onProgress:f=>{const b=$('#hBar');if(b)b.style.width=Math.round(f*100)+'%';const t=$('#hTxt');if(t)t.textContent=`جارٍ الرفع ${Math.round(f*100)}% من ${mb(blob.size)}`}});
-    S.job.sentAt=Date.now();S.job.sentCode=r.code;await saveJob();refresh();syncInfo();
+    S.job.sentAt=Date.now();S.job.sentCode=r.code;await saveJob();refresh();syncInfo();renderUnsentAlert();
     const desk=(window.HI_CFG&&HI_CFG.desk)||'',link=desk?desk.replace(/\/?$/,'/')+'?h='+r.code:'';
     handUI(`<div class="hmsg ok">${I('check')}<b>جاهز للاستلام على الكمبيوتر</b><span>افتح أداة المكتب واضغط «استلام من الجوال» وأدخل الرمز:</span></div><div class="hcode code" id="hCode">${h(HANDOFF.fmt(r.code))}</div><div class="row2"><button class="btn" id="hCopy">${I('copy')}نسخ الرمز</button>${link?`<button class="btn pri" id="hShare" data-link="${h(link)}">${I('send')}مشاركة الرابط</button>`:''}</div><p class="hnote">الرمز يعمل لمرة واحدة ويُحذف بعد الاستلام أو بعد 48 ساعة. الفحص يبقى محفوظاً على جوالك.</p>`)}
   catch(e){report('handoff',e);handUI(`<div class="hmsg warn">${I('wifi')}<b>تعذر الإرسال</b><span>${h(e.message||e)} — بياناتك محفوظة على الجوال.</span></div><div class="row2"><button class="btn pri" id="hRetry">إعادة المحاولة</button><button class="btn" id="hZip">${I('zip')}تنزيل ZIP</button></div>`)}
@@ -1007,25 +1100,72 @@ async function handClick(e){const b=e.target.closest('button');if(!b)return;if(b
   if(b.id==='hCopy'){const c=$('#hCode').textContent;try{await navigator.clipboard.writeText(c);toast('تم نسخ الرمز')}catch(_){toast(c)}return}
   if(b.id==='hShare'){const l=b.dataset.link;try{if(navigator.share){await navigator.share({title:'فحص '+(S.job.client.name||''),text:'افتح على الكمبيوتر:',url:l});return}}catch(err){if(err.name==='AbortError')return}try{await navigator.clipboard.writeText(l);toast('تم نسخ الرابط')}catch(_){toast(l)}}}
 
-async function importFile(f){toast('جارٍ الاستيراد…');let data,zip=null;try{await loadZip()}catch(e){return report('import',e)}
+async function importFile(f){
+  if(f&&f.size>MAX_IMPORT_BYTES)return toast('حجم الملف يتجاوز الحد المسموح (250 MB)');
+  toast('جارٍ الاستيراد…');let data,zip=null;try{await loadZip()}catch(e){return report('import',e)}
   try{if(/\.json$/i.test(f.name)||/json/.test(f.type))data=JSON.parse(await f.text());else{zip=await JSZip.loadAsync(f);const jf=zip.file(/(^|\/)field-data\.json$/i)[0]||zip.file(/\.json$/i)[0];if(!jf)throw 0;data=JSON.parse(await jf.async('string'))}}catch(e){return toast('ملف غير صالح')}
   if(data&&!Array.isArray(data)&&data.disciplines&&!data.items)return schemaImport(new File([JSON.stringify(data)],'hschema.json'));
   const items=Array.isArray(data)?data:(data.items||data.observations||data.data||[]),him=data.schema==='him-1';
-  const pr=Object.assign({type:'فيلا'},data.property||{}),j={id:uid(),created:Date.now(),client:Object.assign({name:'مستورد',phone:''},data.client||{}),property:pr,no:data.job_no||'',date:(data.exported_at||'').slice(0,10)||today(),inspector:data.inspector||SET.name,rooms:[],seq:1};
+  let targetId=uid(),replacing=false;
+  if(data.job_id){
+    const existing=await get('jobs',data.job_id);
+    if(existing){
+      const upd=await uiConfirm(`يوجد فحص مطابق على هذا الجهاز (${existing.no||existing.client.name||'بدون اسم'}).\nهل تريد تحديث الفحص الحالي أم استيراده كنسخة جديدة؟`,'فحص موجود مسبقاً',{okText:'تحديث الحالي',cancelText:'نسخة جديدة'});
+      if(upd){
+        targetId=existing.id;replacing=true;
+        for(const oldO of await byJob('obs',targetId))await del('obs',oldO.id);
+        for(const k of await keysByJob('photos',targetId))await delPhoto(k);
+        for(const k of await keysByJob('thumbs',targetId))await del('thumbs',k);
+      }
+    }else targetId=data.job_id;
+  }
+  const pr=Object.assign({type:'فيلا'},data.property||{}),j={id:targetId,created:Date.now(),client:Object.assign({name:'مستورد',phone:''},data.client||{}),property:pr,no:data.job_no||'',date:(data.exported_at||'').slice(0,10)||today(),inspector:data.inspector||SET.name,rooms:[],done:[],naRooms:[],chk:{},na:{},seq:1};
+  // Restore rooms_done, checked_ok, and N/A rooms/items cleanly
+  if(Array.isArray(data.rooms_done)){
+    data.rooms_done.forEach(rd=>{
+      const fl=rd.floor||'الأرضي',rm=rd.room||'عام',k=rk(fl,rm);
+      if(!j.rooms.some(r=>r.f===fl&&r.r===rm))j.rooms.push({f:fl,r:rm});
+      if(rd.status==='na'){if(j.naRooms.indexOf(k)<0)j.naRooms.push(k)}
+      else if(j.done.indexOf(k)<0)j.done.push(k);
+      if(Array.isArray(rd.checked_ok)&&rd.checked_ok.length)j.chk[k]=rd.checked_ok.slice();
+      if(Array.isArray(rd.na_items)&&rd.na_items.length)j.na[k]=rd.na_items.slice();
+    });
+  }
   S.job=j;const G=new Map();let n=0;
+  const photosStamped=!!data.photos_stamped;
   for(const it of items){const floor=it.floor||'الأرضي',room=it.location||it.room||'عام',key=it.group_id||it.code||('i'+n++);
     if(!j.rooms.some(r=>r.f===floor&&r.r===room))j.rooms.push({f:floor,r:room});
-    let o=G.get(key);if(!o){const defect=it.defect||'',fn=it.field_note!=null?it.field_note:(it.note||'');o={id:uid(),jobId:j.id,code:it.code||'',floor,room,category:it.sort_tag||it.tag||'عام',severity:SEVOK.indexOf(it.severity)>=0?it.severity:'',defect,note:defect&&fn.indexOf(defect)===0?fn.slice(defect.length).trim():fn,description:it.description||'',readings:it.readings||{},photos:[],taken_at:it.taken_at||new Date().toISOString()};
-      if(it.recommendation||it.trade){o.recommendation=it.recommendation||'';o.trade=it.trade||'';o.discipline=it.discipline||HS.discOf(o.category);o.sbc=it.sbc||HS.sbcOf(o.discipline);o.action=it.action||'';if(!o.description)o.description=descOfObs(o)}else autofill(o);G.set(key,o)}
+    let o=G.get(key);if(!o){const defect=it.defect||'',fn=it.field_note!=null?it.field_note:(it.note||'');o={id:uid(),jobId:j.id,code:it.code||'',floor,room,category:it.sort_tag||it.tag||'عام',severity:SEVOK.indexOf(it.severity)>=0?it.severity:'',defect,note:defect&&fn.indexOf(defect)===0?fn.slice(defect.length).trim():fn,description:it.description||'',readings:it.readings||{},photos:[],stamped:photosStamped,taken_at:it.taken_at||new Date().toISOString()};
+      if(it.recommendation||it.trade){o.recommendation=it.recommendation||'';o.trade=it.trade||'';o.discipline=it.discipline||HS.discOf(o.category);o.sbc=it.sbc||HS.sbcOf(o.discipline,o.defect);o.action=it.action||'';if(!o.description)o.description=descOfObs(o)}else autofill(o);G.set(key,o)}
     const fname=it.file||it.filename||it.photo||it.image;if(zip&&fname){const base=fname.split('/').pop(),zf=zip.file(fname)||zip.file(new RegExp('(^|/)'+base.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'))[0];
       if(zf){try{o.photos.push(await storePhoto(await blobPhoto(new Blob([await zf.async('arraybuffer')],{type:'image/jpeg'}))))}catch(e){}}}}
   let mx=0;const obs=[...G.values()];obs.forEach(o=>{const m=/(\d+)$/.exec(o.code);if(m)mx=Math.max(mx,+m[1])});obs.forEach(o=>{if(!o.code)o.code='DEF-'+String(++mx).padStart(2,'0')});j.seq=mx+1;
   if(!j.rooms.length)j.rooms=genRooms(pr.type,2,3,3);await put('jobs',j);for(const o of obs)await put('obs',o);
-  await openJob(j.id);close_('#jobp');toast(`تم استيراد ${obs.length} ملاحظة${him?'':' (V10)'}`);openList()}
+  await openJob(j.id);close_('#jobp');toast(`${replacing?'تم تحديث الفحص':'تم استيراد'} (${obs.length} ملاحظة)${him?'':' (V10)'}`);openList()}
 
-/* Settings & Lists */
-function renderSettings(){const f=$('#setForm');f.elements.name.value=SET.name||'';f.elements.sound.checked=!!SET.sound;f.elements.stamp.checked=SET.stamp!==false;schemaInfo()}
-function saveSettings(e){e.preventDefault();const f=e.target;SET.name=f.elements.name.value.trim();SET.sound=f.elements.sound.checked;SET.stamp=f.elements.stamp.checked;LS.set('set',SET);toast('تم حفظ الإعدادات')}
+/* Settings, Office Branding & Lists */
+function renderLogoPreview(){
+  const img=$('#logoPrev'),clr=$('#logoClr');
+  if(!img||!clr)return;
+  if(SET.officeLogo){img.src=SET.officeLogo;img.hidden=false;clr.hidden=false}
+  else{img.removeAttribute('src');img.hidden=true;clr.hidden=true}
+}
+async function handleLogoFile(f){
+  if(!f)return;
+  const u=URL.createObjectURL(f),im=new Image();
+  try{
+    await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(new Error('decode'));im.src=u});
+    const max=320,k=Math.min(1,max/Math.max(im.naturalWidth||1,im.naturalHeight||1));
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(im.naturalWidth*k));cv.height=Math.max(1,Math.round(im.naturalHeight*k));
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    SET.officeLogo=cv.toDataURL('image/png');
+    cv.width=cv.height=1;
+    LS.set('set',SET);renderLogoPreview();toast('✓ تم حفظ شعار المكتب');
+  }catch(_){toast('تعذر قراءة صورة الشعار')}finally{URL.revokeObjectURL(u)}
+}
+function renderSettings(){const f=$('#setForm');f.elements.officeName.value=SET.officeName||'';f.elements.name.value=SET.name||'';f.elements.sceNo.value=SET.sceNo||'';f.elements.sound.checked=!!SET.sound;f.elements.stamp.checked=SET.stamp!==false;renderLogoPreview();schemaInfo()}
+function saveSettings(e){e.preventDefault();const f=e.target;SET.officeName=f.elements.officeName.value.trim();SET.name=f.elements.name.value.trim();SET.sceNo=f.elements.sceNo.value.trim();SET.sound=f.elements.sound.checked;SET.stamp=f.elements.stamp.checked;LS.set('set',SET);toast('تم حفظ الإعدادات وهوية المكتب')}
 function schemaInfo(){const C=HS.get(),el=$('#schInfo');if(el)el.textContent=`${C.levels.length} مستويات · ${C.disciplines.length} تخصصات · ${HS.allItems().length} بند`+(localStorage.getItem('hschema')?' · معدّلة':' · الافتراضية')}
 async function schemaImport(f){let o;try{o=HS.parseReply(await f.text())}catch(e){return toast(e.message,3500)}const E=HS.validate(o);if(E.length)return uiAlert(E.slice(0,8).join('\n'),'الملف فيه أخطاء');
   const nw=Object.assign(JSON.parse(JSON.stringify(HS.DEF)),o),D=HS.diff(HS.get(),nw);if(!D.length)return toast('نفس الإعدادات الحالية');
@@ -1033,11 +1173,41 @@ async function schemaImport(f){let o;try{o=HS.parseReply(await f.text())}catch(e
   const E2=HS.set(o);if(E2.length)return uiAlert(E2.join('\n'),'تعذر الحفظ');schemaInfo();refresh();toast('✓ تم تحديث القوائم')}
 function schemaExport(){const b=new Blob([JSON.stringify(HS.get(),null,1)],{type:'application/json'});shareFile(b,'hschema.json')}
 
+/* PWA Install Prompt (Chrome/Edge + iOS Safari guide) */
+let deferredInstall=null;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const isIosSafari=()=>/iphone|ipad|ipod/i.test(navigator.userAgent||'')&&/safari/i.test(navigator.userAgent||'')&&!/crios|fxios/i.test(navigator.userAgent||'');
+function updateInstallBtn(){
+  const btn=$('#bInstall');if(!btn)return;
+  if(isStandalone()){btn.hidden=true;return}
+  btn.hidden=!(deferredInstall||isIosSafari());
+}
+async function handleInstallClick(){
+  if(deferredInstall){
+    deferredInstall.prompt();
+    const res=await deferredInstall.userChoice.catch(()=>({outcome:'dismissed'}));
+    if(res&&res.outcome==='accepted'){deferredInstall=null;updateInstallBtn();toast('✓ تم تثبيت التطبيق على جهازك')}
+    return;
+  }
+  if(isIosSafari()){
+    await uiAlert('لتثبيت التطبيق على الآيفون والعمل بدون إنترنت:\n1. اضغط زر المشاركة (⬆) أسفل متصفح Safari.\n2. اختر «إضافة إلى الشاشة الرئيسية».\n3. اضغط «إضافة» بالأعلى.','تثبيت التطبيق على iOS');
+  }
+}
+
 /* Wiring */
 function bind(){const on=(s,ev,fn,ctx)=>{const el=$(s);if(el)el.addEventListener(ev,guard(ctx||(s+' '+ev),fn))};
   $$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.sheet').hidden=true));
   on('#bJob','click',()=>openJobPanel(false));on('#bTheme','click',()=>{theme(SET.theme==='dark'?'light':'dark');LS.set('set',SET)});
   on('#bImport','click',()=>$('#fImport').click());on('#fImport','change',e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)});
+  on('#bExportAll','click',exportAllJobs,'backup-all');
+  on('#logoPick','click',()=>$('#fLogo').click());
+  on('#fLogo','change',e=>{const f=e.target.files[0];e.target.value='';if(f)handleLogoFile(f)},'logo-upload');
+  on('#logoClr','click',()=>{SET.officeLogo='';LS.set('set',SET);renderLogoPreview();toast('تمت إزالة الشعار')});
+  on('#bInstall','click',handleInstallClick,'pwa-install');
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;updateInstallBtn()});
+  window.addEventListener('appinstalled',()=>{deferredInstall=null;updateInstallBtn()});
+  updateInstallBtn();
+
   on('#jobList','click',jobsClick,'jobs');on('#typeChips','click',e=>{const b=e.target.closest('[data-type]');if(b){setupType=b.dataset.type;typeChips()}});
   on('#setupForm','submit',submitSetup);on('#dirChips','click',e=>{const b=e.target.closest('[data-dir]');if(b){setupDir=b.dataset.dir;dirChips(true)}});
   on('#roomList','click',roomsClick);on('#roomList','keydown',e=>{if(e.key==='Enter'&&e.target.dataset.in!=null){e.preventDefault();e.target.nextElementSibling.click()}});
@@ -1115,8 +1285,9 @@ async function init(){theme(SET.theme);$$('i[data-i]').forEach(e=>e.outerHTML=I(
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   const last=LS.get('lastJob',null);if(!(last&&await openJob(last))){const jobs=await all('jobs');if(jobs.length)await openJob(jobs.sort((a,b)=>b.created-a.created)[0].id);else{refresh();openJobPanel(true)}}
   if(S.job)camStart();
+  renderUnsentAlert(true).catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;let reloaded=false;
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&!S.pending){reloaded=true;location.reload()}});
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update&&r.update()).catch(()=>{})}}
-window.HIM={S,buildZip,openJob,importFile,exportJobXlsx,importJobXlsx,exportSchemaXlsx,importSchemaXlsx,exportReportPdf,viewer,loadZip,sendDesk,unsent,VER};
+window.HIM={S,buildZip,exportAllJobs,openJob,importFile,exportJobXlsx,importJobXlsx,exportSchemaXlsx,importSchemaXlsx,exportReportPdf,viewer,loadZip,sendDesk,unsent,VER};
 init().catch(e=>report('init',e));
