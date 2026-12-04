@@ -1,0 +1,64 @@
+name: Build Home Inspector iOS Unsigned IPA (SideStore / iloader)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios-app/**"
+      - "ios-native/**"
+      - "public/**"
+      - ".github/workflows/ios-unsigned-ipa.yml"
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios-app
+        run: xcodegen generate
+
+      - name: Build unsigned HomeInspector.app
+        working-directory: ios-app
+        run: |
+          xcodebuild \
+            -project HomeInspector.xcodeproj \
+            -scheme HomeInspector \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Verify bundle contents
+        working-directory: ios-app
+        run: |
+          APP="build/Build/Products/Release-iphoneos/HomeInspector.app"
+          test -f "$APP/public/index.html"
+          test -f "$APP/public/ios-bridge.js"
+          /usr/libexec/PlistBuddy -c "Print :NSCameraUsageDescription" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
+
+      - name: Package HomeInspector-unsigned.ipa
+        working-directory: ios-app
+        run: |
+          mkdir -p ipa-staging/Payload
+          cp -R build/Build/Products/Release-iphoneos/HomeInspector.app ipa-staging/Payload/
+          cd ipa-staging
+          zip -qry ../HomeInspector-unsigned.ipa Payload
+          ls -lh ../HomeInspector-unsigned.ipa
+
+      - name: Upload HomeInspector-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HomeInspector-unsigned-ipa
+          path: ios-app/HomeInspector-unsigned.ipa
+          retention-days: 30

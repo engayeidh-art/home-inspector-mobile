@@ -10,6 +10,7 @@ const A=[
   'schema.js?v=3.5.0',
   'data.js?v=3.5.0',
   'handoff.js?v=3.5.0',
+  'ios-bridge.js?v=3.5.0',
   'config.js',
   'vendor/jszip.min.js?v=3.10.1',
   'manifest.json',

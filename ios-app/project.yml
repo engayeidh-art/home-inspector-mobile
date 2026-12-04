@@ -1,0 +1,40 @@
+name: HomeInspector
+options:
+  bundleIdPrefix: com.engayeidh
+  deploymentTarget:
+    iOS: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "3.5.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  HomeInspector:
+    type: application
+    platform: iOS
+    sources:
+      - path: ../ios-native/HomeInspectorApp.swift
+      - path: HomeInspector/Assets.xcassets
+      # The web app is bundled as a folder named "public" (the Swift scheme handler reads Bundle/public/...)
+      - path: ../public
+        type: folder
+        buildPhase: resources
+    # No "info:" block on purpose: XcodeGen would regenerate Info.plist and drop our keys.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.engayeidh.homeinspector
+        INFOPLIST_FILE: HomeInspector/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+schemes:
+  HomeInspector:
+    build:
+      targets:
+        HomeInspector: all
+    archive:
+      config: Release
