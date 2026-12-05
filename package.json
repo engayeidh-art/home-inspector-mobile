@@ -1,9 +1,9 @@
 {
   "name": "home-inspector-mobile",
-  "version": "3.5.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "Home Inspector Mobile (HIM) v3.5.0 — Field property inspection PWA",
+  "description": "Home Inspector Mobile (HIM) v4.0.0 — Field property inspection PWA",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",

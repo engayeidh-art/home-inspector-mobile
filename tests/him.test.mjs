@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from '../server.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const EXPECTED_VERSION = '3.5.0';
+const EXPECTED_VERSION = '4.0.0';
 
 function readText(rel) {
   return fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -114,7 +114,7 @@ function createMiniDOMParser() {
   };
 }
 
-test('Version consistency is unified to 3.5.0 across all project files', () => {
+test('Version consistency is unified to 4.0.0 across all project files', () => {
   const pkg = JSON.parse(readText('package.json'));
   assert.equal(pkg.version, EXPECTED_VERSION);
 
@@ -157,30 +157,37 @@ test('Engineering schema: 100% descriptions/recommendations, accurate SBC, and A
   assert.deepEqual(Array.from(HS.validate(HS.DEF)), [], 'Default schema must pass validation');
 
   const uniqueObs = new Set();
+  let totalObs = 0;
   for (const list of Object.values(HS.DEF.obs)) {
-    for (const o of list) uniqueObs.add(Array.isArray(o) ? o[0] : o);
+    for (const o of list) { totalObs++; uniqueObs.add(Array.isArray(o) ? o[0] : o); }
   }
-  assert.ok(uniqueObs.size >= 140, `Expected >=140 unique observations, got ${uniqueObs.size}`);
+  assert.equal(HS.DEF.disciplines.length, 4, 'Expected 4 categories');
+  assert.equal(HS.allItems().length, 36, 'Expected 36 items');
+  assert.equal(HS.DEF.kinds.length, 11, 'Expected 11 locations');
+  assert.equal(totalObs, 163, `Expected 163 findings, got ${totalObs}`);
 
   const genericRecs = new Set(HS.DEF.disciplines.map((d) => d.rec).filter(Boolean));
   const missingDesc = [];
   const genericOrMissingRec = [];
-  for (const obsText of uniqueObs) {
-    const desc = HS.descOf(obsText);
-    const rec = HS.recOf(obsText, '');
-    if (!desc || !desc.trim()) missingDesc.push(obsText);
-    if (!rec || !rec.trim() || genericRecs.has(rec)) genericOrMissingRec.push(obsText);
+  for (const [item, list] of Object.entries(HS.DEF.obs)) {
+    for (const o of list) {
+      const obsText = Array.isArray(o) ? o[0] : o;
+      const desc = HS.descOf(obsText, item);
+      const rec = HS.recOf(obsText, item);
+      if (!desc || !desc.trim()) missingDesc.push(obsText);
+      if (!rec || !rec.trim() || genericRecs.has(rec)) genericOrMissingRec.push(obsText);
+    }
   }
   assert.deepEqual(missingDesc, [], `Observations missing technical description: ${missingDesc.slice(0, 5).join(', ')}`);
   assert.deepEqual(genericOrMissingRec, [], `Observations missing tailored recommendation: ${genericOrMissingRec.slice(0, 5).join(', ')}`);
 
-  // Defect-specific SBC: cosmetic door defect must NOT cite SBC 602 (Energy Code)
-  assert.equal(HS.sbcOf('المعماري والتشطيبات', 'لا يغلق بإحكام'), '');
-  assert.equal(HS.sbcOf('الأبواب والنوافذ', 'لا يغلق بإحكام'), '');
-  assert.equal(HS.sbcOf('الإنشائي', 'تشقق إنشائي'), 'SBC 304');
-  assert.equal(HS.sbcOf('الكهرباء', 'غياب أرضي'), 'SBC 401');
-  assert.equal(HS.sbcOf('السباكة والصرف', 'سخان بدون صمام أمان'), 'SBC 701');
-  assert.equal(HS.sbcOf('السلامة', 'غياب محبس الغاز'), 'SBC 1201');
+  // Defect-specific SBC & searchObs
+  assert.equal(HS.sbcOf('معماري / تشطيبات', 'لا يغلق بإحكام'), '');
+  assert.equal(HS.sbcOf('الإنشاء والعزل', 'تشقق إنشائي'), 'SBC 304');
+  assert.equal(HS.sbcOf('الكهرباء والسلامة', 'غياب أرضي'), 'SBC 401');
+  assert.equal(HS.sbcOf('السباكة والتكييف', 'سخان بدون صمام أمان'), 'SBC 701');
+  assert.equal(HS.sbcOf('معماري / تشطيبات', 'درابزين غير آمن'), 'SBC 1101');
+  assert.ok(HS.searchObs('تسريب', 'دورة المياه').length >= 4, 'searchObs should find bathroom leak findings');
 
   // Reading rules: consistent limits + Arabic-Indic digits + non-empty source
   const rules = Array.from(HS.get().readRules);
@@ -273,7 +280,7 @@ test('Handoff API enforces upload integrity, x-key DELETE auth, size limits, and
     assert.equal(bigRes.status, 413);
 
     // 3. Complete valid upload
-    const payload = Buffer.from('HIM-v3.5.0-test-zip-bytes');
+    const payload = Buffer.from('HIM-v4.0.0-test-zip-bytes');
     const initRes = await fetch(`${base}/api/handoff`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

@@ -1,5 +1,5 @@
 'use strict';
-const VER='3.5.0';
+const VER='4.0.0';
 const report=(ctx,e)=>{if(e&&e.quiet)return;if(window.__report)window.__report(ctx,e);else console.error(ctx,e)};
 const guard=(ctx,fn)=>function(){try{const r=fn.apply(this,arguments);if(r&&typeof r.then==='function')r.catch(e=>report(ctx,e));return r}catch(e){report(ctx,e)}};
 let zp;const loadZip=()=>window.JSZip?Promise.resolve():zp||(zp=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/jszip.min.js?v=3.10.1';s.onload=res;s.onerror=()=>{zp=null;rej(new Error('تعذر تحميل JSZip'))};document.head.appendChild(s)}));
@@ -10,7 +10,7 @@ const LS={get:(k,d)=>{try{const v=localStorage.getItem('him.'+k);return v==null?
 const SET=Object.assign({name:'',officeName:'',sceNo:'',officeLogo:'',sound:true,theme:'light',stamp:true},LS.get('set',{}));delete SET.dUrl;delete SET.dKey;delete SET.dAuto;
 let DEV_ID=LS.get('devId','');if(!DEV_ID){DEV_ID=Math.random().toString(36).slice(2,5).toUpperCase().replace(/[^A-Z0-9]/g,'X').padEnd(3,'X');LS.set('devId',DEV_ID)}
 let LIB=LS.get('lib',{}),CNT=LS.get('cnt',{}),RCNT=LS.get('rcnt',{}),RECS=LS.get('recs',{}),DESCS=LS.get('descs',{});
-const S={job:null,obs:[],th:new Map(),urls:new Map(),cur:{floor:'',room:''},pending:null,stream:null,track:null,caps:{},zoom:1,dz:true,torch:false,vw:null,target:'cap',sevFilter:'',listView:'obs',readOpen:false,engOpen:false};
+const S={job:null,obs:[],th:new Map(),urls:new Map(),cur:{floor:'',room:''},pending:null,stream:null,track:null,caps:{},zoom:1,dz:true,torch:false,vw:null,target:'cap',sevFilter:'',discFilter:'',listView:'obs',readOpen:false,engOpen:false};
 let DB;
 let SEV=[],SEVL={};const sevInit=()=>{SEV=HS.get().severity.map(s=>[s.k,s.l]);SEVL=Object.fromEntries(SEV)};sevInit();HS.onChange(sevInit);
 IC.pen='<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>';
@@ -368,6 +368,7 @@ function openDone(){
 function openSheet(){
   const P=S.pending;if(!P)return;
   if(!P.editId){P.floor=S.cur.floor;P.room=S.cur.room}
+  S.discFilter='';
   $('#sNote').value='';$('#sDetail').value=P.note||'';$('#sCatSearch').value='';
   const rd=P.readings||{};
   $('#sReadLbl').value=rd.label||'';$('#sReadVal').value=rd.value||'';$('#sReadUnit').value=rd.unit||'';
@@ -409,16 +410,34 @@ function renderSheet(){const P=S.pending,ed=!!P.editId,ch=(a,on,v)=>`<button cla
   const catQ=($('#sCatSearch').value||'').trim();
   $('#sCatSearch').hidden=!!P.cat;
   $('#sCats').className=P.cat?'chips':'cgrid';
+  const dt=$('#sDiscTabs'),qh=$('#sQuickHits');
   if(P.cat){
+    if(dt)dt.hidden=true;
+    if(qh){qh.hidden=true;qh.innerHTML=''}
     $('#sCats').innerHTML=`<button class="chip on back" data-cat="">${I('back')}${h(P.cat)}</button>`;
   }else{
-    const list=cats(P.room).filter(c=>!catQ||c.indexOf(catQ)>=0);
+    const baseList=cats(P.room);
+    const roomDiscs=HS.discNames().filter(dn=>baseList.some(c=>HS.discOf(c)===dn));
+    if(S.discFilter&&roomDiscs.indexOf(S.discFilter)<0)S.discFilter='';
+    if(dt){
+      dt.hidden=roomDiscs.length<2||!!catQ;
+      dt.innerHTML=`<button type="button" class="chip${!S.discFilter?' on':''}" data-discf="">الكل (${baseList.length})</button>`+roomDiscs.map(dn=>`<button type="button" class="chip${S.discFilter===dn?' on':''}" data-discf="${h(dn)}">${h(dn)}</button>`).join('');
+    }
+    const list=baseList.filter(c=>(!S.discFilter||HS.discOf(c)===S.discFilter)&&(!catQ||HS.norm(c).indexOf(HS.norm(catQ))>=0));
     $('#sCats').innerHTML=list.map(c=>{
       const st=chkState(P.floor,P.room,c);
       const cls=st==='obs'?' has-obs':st==='ok'?' is-ok':'';
       const mk=st==='obs'?'<span class="cmk" aria-label="مرصود">●</span>':st==='ok'?'<span class="cmk" aria-label="سليم">✓</span>':st==='na'?'<span class="cmk" aria-label="غير متاح">—</span>':'';
       return `<button class="cbtn${cls}" data-cat="${h(c)}">${mk}${h(c)}</button>`;
-    }).join('')+`<button class="cbtn more" data-catx="1">＋ بند آخر</button>`;
+    }).join('')+`<button class="cbtn more" data-catx="1">＋ كل البنود (36)</button>`;
+    if(qh){
+      const hits=catQ.length>=2&&HS.searchObs?HS.searchObs(catQ,P.room).slice(0,8):[];
+      qh.hidden=!hits.length;
+      qh.innerHTML=hits.map(x=>{
+        const sTxt=x.s&&SEVL[x.s]?`<span class="qhit-badge ${h(x.s)}">${h(SEVL[x.s])}</span>`:'';
+        return `<button type="button" class="qhit" data-qcat="${h(x.cat)}" data-qdef="${h(x.t)}" data-qsev="${h(x.s||'')}"><div><div class="qhit-t">${h(x.t)}</div><div class="qhit-m"><span>${h(x.cat)}</span>${x.c?`<span class="tbtn-code">${h(x.c)}</span>`:''}${x.sbc?`<span class="tbtn-sbc">${h(x.sbc)}</span>`:''}</div></div>${sTxt}</button>`;
+      }).join('');
+    }
   }
 
   $('#sDefs').hidden=$('#sNoteRow').hidden=!P.cat;
@@ -444,9 +463,12 @@ function renderSheet(){const P=S.pending,ed=!!P.editId,ch=(a,on,v)=>`<button cla
 
   let L=P.cat?defs(P.cat):[];if(P.cat&&P.defect&&L.indexOf(P.defect)<0)L=[P.defect].concat(L);
   $('#sDefs').innerHTML=L.map(d=>{
-    const s=autoSev(P.cat,d);
+    const e=HS.obsOf(P.cat).find(x=>x.t===d)||{};
+    const s=e.s||autoSev(P.cat,d);
     const sTxt=s&&SEVL[s]?`<span class="tsev ${h(s)}">${h(SEVL[s])}</span>`:'';
-    return `<button class="tbtn ${d===P.defect?'on':''}" data-def="${h(d)}"><span>${h(d)}</span>${d===P.defect?I('check'):sTxt}</button>`;
+    const cBadge=e.c?`<span class="tbtn-code">${h(e.c)}</span>`:'';
+    const sbcBadge=e.sbc?`<span class="tbtn-sbc">${h(e.sbc)}</span>`:'';
+    return `<button class="tbtn ${d===P.defect?'on':''}" data-def="${h(d)}"><span class="tbtn-main">${cBadge}<span>${h(d)}</span>${sbcBadge}</span>${d===P.defect?I('check'):sTxt}</button>`;
   }).join('');
 
   setTimeout(()=>['#sFloors','#sRooms'].forEach(s=>{const c=$(s+' .on');if(c&&c.scrollIntoView)c.scrollIntoView({inline:'center',block:'nearest'})}),0)}
@@ -458,6 +480,8 @@ async function sheetClick(e){const P=S.pending;if(!P)return;const an=e.target.cl
   if(e.target.closest('[data-repeat]')){const lr=lastRec();if(!lr)return;P.cat=lr.category;if(!P.sev)P.sev=lr.severity||'';if(lr.note)$('#sDetail').value=lr.note;return saveObs(lr.defect)}
   if(e.target.closest('[data-rpre]')){const p=readRules()[+e.target.closest('[data-rpre]').dataset.rpre];if(p){$('#sReadLbl').value=p.label;$('#sReadUnit').value=p.unit;updateReadHint();$('#sReadVal').focus()}return}
   if(e.target.closest('[data-act]')){const a=e.target.closest('[data-act]').dataset.act;P.act=P.act===a?'':a;buzz(8);renderSheet();return}
+  const df=e.target.closest('[data-discf]');if(df){S.discFilter=df.dataset.discf||'';buzz(8);renderSheet();return}
+  const qh=e.target.closest('[data-qcat]');if(qh){P.cat=qh.dataset.qcat;if(!P.sev&&qh.dataset.qsev)P.sev=qh.dataset.qsev;return saveObs(qh.dataset.qdef)}
   if(e.target.closest('[data-catx]')){const o=[];HS.get().disciplines.forEach(dd=>{o.push({grp:dd.n});dd.items.forEach(i=>o.push(i))});const v=await pick('كل البنود',o,null,'بند مستحدث جديد…');const c=v&&(v.add||v);if(c){if(P._prevCat&&c!==P._prevCat&&obsT(c).indexOf(P.defect)<0)P.defect='';P.cat=c;savePending();renderSheet()}return}
   const t=e.target.closest('[data-fl],[data-rm],[data-cat],[data-def],[data-sev],[data-rc]');if(!t)return;const d=t.dataset;
   if(d.fl!=null){const r=S.job.rooms.find(r=>r.f===d.fl);setLoc(d.fl,r?r.r:'عام');renderSheet()}
@@ -475,11 +499,11 @@ async function delObs(){const P=S.pending;if(!P||!P.editId||!(await uiConfirm(`�
 function learn(cat,t){const L=LIB[cat]||[];if(L.indexOf(t)<0&&!HS.obsOf(cat).some(x=>x.t===t)){L.push(t);LIB[cat]=L;LS.set('lib',LIB)}}
 function autofill(o){
   const ov=RECS[o.defect],dn=HS.discOf(o.category)||o.discipline||'مستحدثات الميدان',d=HS.disc(dn),e=HS.obsOf(o.category).find(x=>x.t===o.defect);
-  o.description=DESCS[o.defect]||HS.descOf(o.defect)||o.description||'';
+  o.description=DESCS[o.defect]||HS.descOf(o.defect,o.category)||o.description||'';
   o.recommendation=(ov&&ov.r)||HS.recOf(o.defect,o.category)||o.recommendation||'';
   o.trade=(ov&&ov.t)||(d&&d.trade)||o.trade||'';
   o.discipline=dn;
-  o.sbc=HS.sbcOf(dn,o.defect)||'';
+  o.sbc=HS.sbcOf(dn,o.defect,o.category)||'';
   o.action=(e&&e.a)||o.action||'';
   return o;
 }

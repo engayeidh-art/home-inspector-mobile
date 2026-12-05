@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3.5.0">
+<link rel="stylesheet" href="styles.css?v=4.0.0">
 <title>Home Inspector Mobile</title>
 </head>
 <body>
@@ -286,8 +286,10 @@
 
   <div class="s-card s-cat-card">
     <div class="s-card-lbl" id="sCatLbl">اختر البند</div>
-    <input id="sCatSearch" class="sdetail" type="search" placeholder="بحث سريع في البنود…" autocomplete="off" hidden>
+    <input id="sCatSearch" class="sdetail" type="search" placeholder="بحث سريع في البنود و163 ملاحظة… (مثال: تسريب، فيش)" autocomplete="off" hidden>
+    <div id="sDiscTabs" class="chips scroll disc-tabs" hidden></div>
     <div id="sCats" class="cgrid"></div>
+    <div id="sQuickHits" class="qhits" hidden></div>
   </div>
 
   <div id="sEvalCard" class="s-card s-eval-card" hidden>
@@ -442,11 +444,11 @@ window.addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.
 window.addEventListener('unhandledrejection',function(e){show('Unhandled rejection: '+str(e.reason))});})();
 </script>
 <script src="config.js"></script>
-<script src="handoff.js?v=3.5.0"></script>
-<script src="schema.js?v=3.5.0"></script>
-<script src="data.js?v=3.5.0"></script>
-<script src="xlsx.js?v=3.5.0"></script>
-<script src="pdf.js?v=3.5.0"></script>
-<script src="app.js?v=3.5.0"></script>
+<script src="handoff.js?v=4.0.0"></script>
+<script src="schema.js?v=4.0.0"></script>
+<script src="data.js?v=4.0.0"></script>
+<script src="xlsx.js?v=4.0.0"></script>
+<script src="pdf.js?v=4.0.0"></script>
+<script src="app.js?v=4.0.0"></script>
 </body>
 </html>

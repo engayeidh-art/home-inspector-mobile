@@ -1,15 +1,15 @@
-const C='him-v3.5.0';
+const C='him-v4.0.0';
 const NET_TIMEOUT_MS=3000;
 const A=[
   './',
   'index.html',
-  'styles.css?v=3.5.0',
-  'app.js?v=3.5.0',
-  'xlsx.js?v=3.5.0',
-  'pdf.js?v=3.5.0',
-  'schema.js?v=3.5.0',
-  'data.js?v=3.5.0',
-  'handoff.js?v=3.5.0',
+  'styles.css?v=4.0.0',
+  'app.js?v=4.0.0',
+  'xlsx.js?v=4.0.0',
+  'pdf.js?v=4.0.0',
+  'schema.js?v=4.0.0',
+  'data.js?v=4.0.0',
+  'handoff.js?v=4.0.0',
   'config.js',
   'vendor/jszip.min.js?v=3.10.1',
   'manifest.json',
