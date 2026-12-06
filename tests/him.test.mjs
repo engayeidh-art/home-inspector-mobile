@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from '../server.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const EXPECTED_VERSION = '3.5.0';
+const EXPECTED_VERSION = '4.1.0';
 
 function readText(rel) {
   return fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -114,7 +114,7 @@ function createMiniDOMParser() {
   };
 }
 
-test('Version consistency is unified to 3.5.0 across all project files', () => {
+test('Version consistency is unified to 4.1.0 across all project files', () => {
   const pkg = JSON.parse(readText('package.json'));
   assert.equal(pkg.version, EXPECTED_VERSION);
 
@@ -157,30 +157,37 @@ test('Engineering schema: 100% descriptions/recommendations, accurate SBC, and A
   assert.deepEqual(Array.from(HS.validate(HS.DEF)), [], 'Default schema must pass validation');
 
   const uniqueObs = new Set();
+  let totalObs = 0;
   for (const list of Object.values(HS.DEF.obs)) {
-    for (const o of list) uniqueObs.add(Array.isArray(o) ? o[0] : o);
+    for (const o of list) { totalObs++; uniqueObs.add(Array.isArray(o) ? o[0] : o); }
   }
-  assert.ok(uniqueObs.size >= 140, `Expected >=140 unique observations, got ${uniqueObs.size}`);
+  assert.equal(HS.DEF.disciplines.length, 4, 'Expected 4 categories');
+  assert.equal(HS.allItems().length, 36, 'Expected 36 items');
+  assert.equal(HS.DEF.kinds.length, 11, 'Expected 11 locations');
+  assert.equal(totalObs, 163, `Expected 163 findings, got ${totalObs}`);
 
   const genericRecs = new Set(HS.DEF.disciplines.map((d) => d.rec).filter(Boolean));
   const missingDesc = [];
   const genericOrMissingRec = [];
-  for (const obsText of uniqueObs) {
-    const desc = HS.descOf(obsText);
-    const rec = HS.recOf(obsText, '');
-    if (!desc || !desc.trim()) missingDesc.push(obsText);
-    if (!rec || !rec.trim() || genericRecs.has(rec)) genericOrMissingRec.push(obsText);
+  for (const [item, list] of Object.entries(HS.DEF.obs)) {
+    for (const o of list) {
+      const obsText = Array.isArray(o) ? o[0] : o;
+      const desc = HS.descOf(obsText, item);
+      const rec = HS.recOf(obsText, item);
+      if (!desc || !desc.trim()) missingDesc.push(obsText);
+      if (!rec || !rec.trim() || genericRecs.has(rec)) genericOrMissingRec.push(obsText);
+    }
   }
   assert.deepEqual(missingDesc, [], `Observations missing technical description: ${missingDesc.slice(0, 5).join(', ')}`);
   assert.deepEqual(genericOrMissingRec, [], `Observations missing tailored recommendation: ${genericOrMissingRec.slice(0, 5).join(', ')}`);
 
-  // Defect-specific SBC: cosmetic door defect must NOT cite SBC 602 (Energy Code)
-  assert.equal(HS.sbcOf('المعماري والتشطيبات', 'لا يغلق بإحكام'), '');
-  assert.equal(HS.sbcOf('الأبواب والنوافذ', 'لا يغلق بإحكام'), '');
-  assert.equal(HS.sbcOf('الإنشائي', 'تشقق إنشائي'), 'SBC 304');
-  assert.equal(HS.sbcOf('الكهرباء', 'غياب أرضي'), 'SBC 401');
-  assert.equal(HS.sbcOf('السباكة والصرف', 'سخان بدون صمام أمان'), 'SBC 701');
-  assert.equal(HS.sbcOf('السلامة', 'غياب محبس الغاز'), 'SBC 1201');
+  // Defect-specific SBC & searchObs
+  assert.equal(HS.sbcOf('معماري / تشطيبات', 'لا يغلق بإحكام'), '');
+  assert.equal(HS.sbcOf('الإنشاء والعزل', 'تشقق إنشائي'), 'SBC 304');
+  assert.equal(HS.sbcOf('الكهرباء والسلامة', 'غياب أرضي'), 'SBC 401');
+  assert.equal(HS.sbcOf('السباكة والتكييف', 'سخان بدون صمام أمان'), 'SBC 701');
+  assert.equal(HS.sbcOf('معماري / تشطيبات', 'درابزين غير آمن'), 'SBC 1101');
+  assert.ok(HS.searchObs('تسريب', 'دورة المياه').length >= 4, 'searchObs should find bathroom leak findings');
 
   // Reading rules: consistent limits + Arabic-Indic digits + non-empty source
   const rules = Array.from(HS.get().readRules);
@@ -273,7 +280,7 @@ test('Handoff API enforces upload integrity, x-key DELETE auth, size limits, and
     assert.equal(bigRes.status, 413);
 
     // 3. Complete valid upload
-    const payload = Buffer.from('HIM-v3.5.0-test-zip-bytes');
+    const payload = Buffer.from('HIM-v4.1.0-test-zip-bytes');
     const initRes = await fetch(`${base}/api/handoff`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -387,9 +394,82 @@ test('HTML icons and key DOM IDs stay consistent with JS modules', () => {
     'rSend', 'rReport', 'rZip', 'rXlsxExp', 'rXlsxImp',
     'repSheet', 'repPdf', 'repHtml', 'repPrint', 'repBody',
     'chkSheet', 'chkList', 'chkAllOk', 'chkNextRm',
+    'pkgBtn', 'pkgTxt', 'pkgMiss', 'bSoundCam', 'tplSheet', 'tplSwitchChips', 'tplList', 'libUpdBanner',
     'dlg', 'dlgTitle', 'dlgMsg', 'dlgOk', 'dlgCancel',
   ];
   for (const id of requiredIds) {
     assert.ok(html.includes(`id="${id}"`), `index.html missing required element id="${id}"`);
+  }
+});
+
+test('Ayen templates: data-driven switching, location routing, required photos, and zero data loss', async () => {
+  const ctx = makeBrowserContext();
+  vm.runInContext(readText('public/schema.js'), ctx);
+  vm.runInContext(readText('public/templates.js'), ctx);
+  const tpls = JSON.parse(readText('public/ayen-templates.json'));
+  const map = JSON.parse(readText('public/ayen-mapping.json'));
+  await ctx.HTEMPLATES.init(tpls, map);
+
+  const HT = ctx.HTEMPLATES;
+  assert.equal(HT.list().length, 5);
+  assert.equal(HT.isPhotoRequired('ayen_detailed'), true);
+  assert.equal(HT.isPhotoRequired('istilam_1'), true);
+  assert.equal(HT.isPhotoRequired('ayen_basic'), false);
+  assert.equal(HT.isPhotoRequired('istilam_2'), false);
+
+  // Location routing for istilam
+  const bathWall = HT.mapObs({ noteCode: 'F01-01', category: 'الجدران', defect: 'تشققات شعرية', room: 'دورة مياه 1', floor: 'الدور الأول' }, 'istilam_1');
+  assert.equal(bathWall.itemName, 'حوائط دورات المياه');
+  const roomWall = HT.mapObs({ noteCode: 'F01-01', category: 'الجدران', defect: 'تشققات شعرية', room: 'غرفة نوم 1', floor: 'الدور الأول' }, 'istilam_1');
+  assert.equal(roomWall.itemName, 'الحوائط الداخلية');
+
+  // Switch between packages without losing note data or manual overrides
+  const obs = { noteCode: 'S07-01', category: 'الأسوار', defect: 'تشقق بالسور', photos: ['p1'], ayenItemByTemplate: { ayen_basic: 'B_FIN' } };
+  assert.equal(HT.mapObs(obs, 'ayen_detailed').itemName, 'التحقق من استقامة وتشطيب سور المبنى');
+  assert.equal(HT.mapObs(obs, 'ayen_basic').itemId, 'B_FIN');
+  assert.equal(HT.mapObs(obs, 'ayen_detailed').itemName, 'التحقق من استقامة وتشطيب سور المبنى');
+
+  // Required-photo check
+  const job = { serviceType: 'ayen_detailed', soundPhotos: {}, naTemplateItems: {} };
+  const miss0 = HT.missingPhotoItems(job, [obs]);
+  assert.ok(miss0.length > 40, 'Required-photo package must flag items missing photos');
+  const firstId = miss0[0].id;
+  job.soundPhotos[firstId] = ['p_sound'];
+  const miss1 = HT.missingPhotoItems(job, [obs]);
+  assert.equal(miss1.length, miss0.length - 1, 'Sound photo satisfies photo requirement');
+
+  // Configurable photoRequiredPerItem
+  HT.setPhotoRequired('ayen_basic', true);
+  assert.equal(HT.isPhotoRequired('ayen_basic'), true);
+
+  // Adding a custom JSON template works without code change
+  ctx.localStorage.setItem('him.tplCustom', JSON.stringify([{ id: 'custom_pkg', name: 'باقة مخصصة', layout: 'flat', sections: [] }]));
+  assert.ok(HT.list().some((t) => t.id === 'custom_pkg'));
+});
+
+test('libVersion update prompt preserves custom user lists and creates backup', () => {
+  const ctx = makeBrowserContext();
+  ctx.localStorage.setItem('hschema', JSON.stringify({ version: 2, levels: ['دور مخصص'], spaces: { 'دور مخصص': ['غرفة'] } }));
+  vm.runInContext(readText('public/schema.js'), ctx);
+  const HS = ctx.HSCHEMA;
+  assert.equal(HS.hasPendingUpdate(), true);
+  assert.ok(HS.getUpdateDiff().length > 0);
+  const errs = HS.applyOfficialUpdate();
+  assert.deepEqual(Array.from(errs), []);
+  assert.equal(HS.hasPendingUpdate(), false);
+  assert.ok(HS.get().levels.includes('دور مخصص'), 'Custom levels must be preserved after merge');
+  assert.ok(HS.backups().length >= 1, 'Automatic backup must be created before applying update');
+});
+
+test('No hardcoded inspector identity or example placeholders anywhere in public/', () => {
+  const files = ['index.html', 'app.js', 'schema.js', 'data.js', 'templates.js', 'ayen-templates.json', 'ayen-mapping.json'];
+  for (const f of files) {
+    const txt = readText('public/' + f);
+    for (const m of txt.matchAll(/placeholder\s*=\s*"([^"]*)"/gi)) {
+      const ph = m[1];
+      assert.ok(!/^مثال[:\s]/.test(ph), `Placeholder in ${f} starts with "مثال": ${ph}`);
+      assert.ok(!/05x{4,}|SEC-\d+|HID-\d+/i.test(ph), `Placeholder in ${f} looks like phone/license: ${ph}`);
+    }
+    assert.ok(!/عبدالله السبيعي|عايض القحطاني|SEC-123456|05xxxxxxxx/i.test(txt), `Hardcoded sample identity found in ${f}`);
   }
 });

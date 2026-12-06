@@ -1,4 +1,4 @@
-// Home Inspector Mobile v3.5.0 worker (static PWA + temporary mobile→desktop handoff on D1). Same handoff API as HID.
+// Home Inspector Mobile v4.1.0 worker (static PWA + temporary mobile→desktop handoff on D1). Same handoff API as HID.
 // Static files live in public/; run `node build-worker.mjs` to produce worker.bundle.js with all of public/ embedded in F.
 
 const F=/*__F__*/{};
