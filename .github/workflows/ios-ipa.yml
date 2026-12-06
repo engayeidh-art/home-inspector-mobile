@@ -1,0 +1,50 @@
+name: iOS IPA
+
+on:
+  push:
+    branches: [feat/ios-xtool]
+    paths: ['ios/**', 'public/**', '.github/workflows/ios-ipa.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync web files + app icon
+        working-directory: ios
+        run: |
+          mkdir -p Sources/HIM/Web
+          rsync -a --delete --exclude 'assets/aistudio/' --exclude 'README.md' ../public/ Sources/HIM/Web/
+          mkdir -p Assets.xcassets/AppIcon.appiconset
+          cp AppIcon.png Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          echo '{"info":{"version":1,"author":"xcode"}}' > Assets.xcassets/Contents.json
+          cat > Assets.xcassets/AppIcon.appiconset/Contents.json <<'J'
+          {"images":[{"filename":"AppIcon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"version":1,"author":"xcode"}}
+          J
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: brew install xcodegen && xcodegen generate
+
+      - name: Build (unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild -project HIM.xcodeproj -scheme HIM -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
+          test -d build/Build/Products/Release-iphoneos/HIM.app
+
+      - name: Package IPA
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/HIM.app Payload/
+          zip -qry HIM-4.1.0-unsigned.ipa Payload
+          ls -lh HIM-4.1.0-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HIM-ipa
+          path: ios/HIM-4.1.0-unsigned.ipa

@@ -14,7 +14,11 @@ final class LocalServer {
 
     private let queue = DispatchQueue(label: "him.server")
     private var listener: NWListener?
-    private let root: URL = Bundle.module.resourceURL!.appendingPathComponent("Web", isDirectory: true)
+    #if SWIFT_PACKAGE
+    private let root: URL = Bundle.module.resourceURL!.appendingPathComponent("Web", isDirectory: true)   // xtool
+    #else
+    private let root: URL = Bundle.main.resourceURL!.appendingPathComponent("Web", isDirectory: true)     // Xcode (CI)
+    #endif
     private var readyWaiters: [() -> Void] = []
     private var isReady = false
 

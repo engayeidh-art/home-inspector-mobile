@@ -1,0 +1,32 @@
+# XcodeGen spec — used by CI (.github/workflows/ios-ipa.yml) to build an unsigned IPA on macOS.
+# Locally on WSL use xtool (Package.swift + xtool.yml) instead.
+name: HIM
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  HIM:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/HIM
+        excludes:
+          - "Web/**"
+      - path: Sources/HIM/Web
+        type: folder
+        buildPhase: resources
+      - path: Assets.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: HIM
+        PRODUCT_BUNDLE_IDENTIFIER: com.baitalomoom.him
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: 4.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""

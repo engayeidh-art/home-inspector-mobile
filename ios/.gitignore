@@ -11,3 +11,8 @@ DerivedData/
 
 # copied from ../public by sync-web.sh
 /Sources/HIM/Web/
+/HIM.xcodeproj/
+/Assets.xcassets/
+/build/
+/Payload/
+*.ipa
