@@ -1,15 +1,18 @@
-const C='him-v4.0.0';
+const C='him-v4.1.0';
 const NET_TIMEOUT_MS=3000;
 const A=[
   './',
   'index.html',
-  'styles.css?v=4.0.0',
-  'app.js?v=4.0.0',
-  'xlsx.js?v=4.0.0',
-  'pdf.js?v=4.0.0',
-  'schema.js?v=4.0.0',
-  'data.js?v=4.0.0',
-  'handoff.js?v=4.0.0',
+  'styles.css?v=4.1.0',
+  'app.js?v=4.1.0',
+  'xlsx.js?v=4.1.0',
+  'pdf.js?v=4.1.0',
+  'schema.js?v=4.1.0',
+  'templates.js?v=4.1.0',
+  'ayen-templates.json',
+  'ayen-mapping.json',
+  'data.js?v=4.1.0',
+  'handoff.js?v=4.1.0',
   'config.js',
   'vendor/jszip.min.js?v=3.10.1',
   'manifest.json',

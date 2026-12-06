@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=4.0.0">
+<link rel="stylesheet" href="styles.css?v=4.1.0">
 <title>Home Inspector Mobile</title>
 </head>
 <body>
@@ -27,6 +27,10 @@
       <i data-i="pin"></i>
       <span id="locTxt">ابدأ فحصاً جديداً</span>
       <i data-i="down" class="loc-chev"></i>
+    </button>
+    <button class="pkgpill" id="pkgBtn" hidden aria-label="نوع الخدمة وبنود القالب">
+      <span id="pkgTxt"></span>
+      <span id="pkgMiss" class="pkg-miss" hidden></span>
     </button>
     <button class="gbtn" id="cNext" aria-label="الغرفة التالية">
       <span class="gbtn-lbl">التالي</span>
@@ -59,6 +63,7 @@
       <input type="range" id="cZoom" min="1" max="5" step="0.1" value="1" hidden aria-label="التقريب">
       <button class="vb" id="cPick" aria-label="استيراد من الألبوم"><i data-i="image"></i></button>
       <button class="vb chk" id="cChk" aria-label="قائمة التحقق للفراغ"><i data-i="select"></i><span id="chkN"></span></button>
+      <button class="vb sound-cam" id="bSoundCam" hidden aria-label="بند سليم + صورة"><i data-i="camera"></i><span>سليم+صورة</span></button>
     </div>
   </div>
 
@@ -96,34 +101,55 @@
   </div>
 
   <div id="unsentAlert" class="unsent-banner" hidden></div>
+  <div id="libUpdBanner" class="unsent-banner" hidden></div>
   <button type="button" class="btn pri" id="bInstall" hidden><i data-i="plus"></i>تثبيت التطبيق على الشاشة الرئيسية</button>
 
   <details open id="dJob" class="card-s">
     <summary><span id="jobSum">فحص جديد</span><i data-i="down"></i></summary>
     <form class="form" id="setupForm" autocomplete="off">
-      <div class="jobno"><span>رقم الفحص</span><b id="jobNo" class="code"></b></div>
-      <div class="lbl">نوع العقار</div>
+      <div class="jobno"><span>رقم الطلب / الفحص</span><b id="jobNo" class="code"></b></div>
+      <div class="lbl">نوع الخدمة (القالب)</div>
+      <div class="chips wrap" id="pkgChips"></div>
+      <div class="lbl">نوع الوحدة / العقار</div>
       <div class="chips wrap" id="typeChips"></div>
-      <label>اسم العميل (اختياري)<input name="name" placeholder="مثال: عبدالله السبيعي"></label>
+      <label>اسم العميل (اختياري)<input name="name"></label>
       <div id="dirWrap">
         <div class="lbl">ترتيب المرور على العقار</div>
         <div class="chips wrap" id="dirChips"></div>
       </div>
       <div class="row3">
-        <label>الأدوار<input name="floors" type="number" inputmode="numeric" placeholder="2"></label>
-        <label>غرف النوم<input name="beds" type="number" inputmode="numeric" placeholder="5"></label>
-        <label>دورات المياه<input name="baths" type="number" inputmode="numeric" placeholder="5"></label>
+        <label>الأدوار<input name="floors" type="number" inputmode="numeric"></label>
+        <label>غرف النوم<input name="beds" type="number" inputmode="numeric"></label>
+        <label>دورات المياه<input name="baths" type="number" inputmode="numeric"></label>
       </div>
       <details class="more">
-        <summary>تفاصيل إضافية للتقرير (اختياري)</summary>
-        <label>جوال العميل<input name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"></label>
+        <summary>بيانات العقار والواجهة (اختياري)</summary>
         <div class="row2">
-          <label>المدينة<input name="city" placeholder="الرياض"></label>
-          <label>الحي<input name="district" placeholder="الملقا"></label>
+          <label>رقم الطلب<input name="jobNoIn"></label>
+          <label>جوال العميل<input name="phone" type="tel" inputmode="tel" dir="ltr"></label>
         </div>
         <div class="row2">
-          <label>المساحة م²<input name="area" inputmode="numeric" placeholder="350"></label>
-          <label>عمر العقار (سنة)<input name="age" inputmode="numeric" placeholder="5"></label>
+          <label>رقم / رمز الوحدة<input name="unitNo"></label>
+          <label>اسم / رقم المبنى<input name="building"></label>
+        </div>
+        <div class="row3">
+          <label>الشارع<input name="street"></label>
+          <label>الحي<input name="district"></label>
+          <label>المدينة<input name="city"></label>
+        </div>
+        <div class="row2">
+          <label>المساحة م²<input name="area" inputmode="numeric"></label>
+          <label>عمر العقار (سنة)<input name="age" inputmode="numeric"></label>
+        </div>
+        <div class="logo-field">
+          <span class="lbl">صورة واجهة المبنى (الغلاف)</span>
+          <div class="logo-row">
+            <img id="coverPrev" class="logo-prev" hidden alt="صورة واجهة المبنى">
+            <button type="button" class="btn sm" id="coverCam"><i data-i="camera"></i>التقاط واجهة</button>
+            <button type="button" class="btn sm" id="coverPick"><i data-i="image"></i>من الألبوم</button>
+            <button type="button" class="btn sm ghost" id="coverClr" hidden>إزالة</button>
+            <input type="file" id="fCover" accept="image/*" capture="environment" hidden>
+          </div>
         </div>
       </details>
       <button class="btn pri big" type="submit" id="setupBtn">ابدأ الفحص</button>
@@ -146,13 +172,14 @@
   </details>
 
   <details id="dSet" class="card-s">
-    <summary><span>الإعدادات وهوية المكتب</span><i data-i="down"></i></summary>
+    <summary><span>ملف الفاحص والإعدادات</span><i data-i="down"></i></summary>
     <form class="form" id="setForm" autocomplete="off">
-      <label>اسم المكتب / الجهة الاستشارية<input name="officeName" placeholder="مثال: مكتب ... للاستشارات الهندسية"></label>
-      <label>اسم المفتش / المهندس<input name="name" placeholder="اسمك يظهر في التقرير"></label>
-      <label>رقم عضوية الهيئة السعودية للمهندسين<input name="sceNo" dir="ltr" inputmode="numeric" placeholder="مثال: 123456"></label>
+      <label>اسم الفاحص / المهندس<input name="name"></label>
+      <label>رقم الترخيص / الاعتماد<input name="sceNo" dir="ltr" inputmode="text"></label>
+      <label>اسم المكتب / الجهة الاستشارية<input name="officeName"></label>
+      <label>جوال الفاحص / المكتب<input name="phone" type="tel" inputmode="tel" dir="ltr"></label>
       <div class="logo-field">
-        <span class="lbl">شعار المكتب (يظهر في تقرير PDF و HTML)</span>
+        <span class="lbl">شعار المكتب</span>
         <div class="logo-row">
           <img id="logoPrev" class="logo-prev" hidden alt="شعار المكتب">
           <button type="button" class="btn sm" id="logoPick"><i data-i="image"></i>اختيار شعار</button>
@@ -160,9 +187,22 @@
           <input type="file" id="fLogo" accept="image/*" hidden>
         </div>
       </div>
+      <div class="logo-field">
+        <span class="lbl">ختم / توقيع الفاحص</span>
+        <div class="logo-row">
+          <img id="stampPrev" class="logo-prev" hidden alt="ختم الفاحص">
+          <button type="button" class="btn sm" id="stampPick"><i data-i="image"></i>اختيار ختم</button>
+          <button type="button" class="btn sm ghost" id="stampClr" hidden>إزالة</button>
+          <input type="file" id="fStamp" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="schsec">
+        <div class="lbl">إلزام صورة لكل بند حسب القالب</div>
+        <div id="tplPhotoToggles"></div>
+      </div>
       <label class="chk"><span>أصوات التصوير والحفظ</span><input type="checkbox" name="sound"></label>
       <label class="chk"><span>ختم الصور المرسلة (التاريخ · الموقع · الرقم)</span><input type="checkbox" name="stamp"></label>
-      <button class="btn pri" type="submit">حفظ الإعدادات</button>
+      <button class="btn pri" type="submit">حفظ ملف الفاحص</button>
     </form>
 
     <div class="schsec">
@@ -286,7 +326,7 @@
 
   <div class="s-card s-cat-card">
     <div class="s-card-lbl" id="sCatLbl">اختر البند</div>
-    <input id="sCatSearch" class="sdetail" type="search" placeholder="بحث سريع في البنود و163 ملاحظة… (مثال: تسريب، فيش)" autocomplete="off" hidden>
+    <input id="sCatSearch" class="sdetail" type="search" placeholder="بحث سريع في البنود و163 ملاحظة…" autocomplete="off" hidden>
     <div id="sDiscTabs" class="chips scroll disc-tabs" hidden></div>
     <div id="sCats" class="cgrid"></div>
     <div id="sQuickHits" class="qhits" hidden></div>
@@ -307,7 +347,7 @@
     <div id="sReadBox" class="read-box" hidden>
       <div class="chips scroll read-presets" id="sReadPresets"></div>
       <div class="read-inputs">
-        <input id="sReadLbl" placeholder="المؤشر (مثال: رطوبة)" autocomplete="off">
+        <input id="sReadLbl" placeholder="المؤشر" autocomplete="off">
         <input id="sReadVal" type="text" inputmode="decimal" placeholder="القيمة" dir="ltr">
         <input id="sReadUnit" placeholder="الوحدة" dir="ltr">
       </div>
@@ -335,6 +375,23 @@
   <div id="sSaveBar" class="s-save-bar" hidden>
     <button type="button" class="btn pri big" id="sSaveEdit"><i data-i="check"></i>حفظ التعديلات</button>
   </div>
+</div></div>
+
+<!-- Service Package & Template Progress Sheet -->
+<div id="tplSheet" class="sheet" hidden><div class="sbody chk-body">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="shead">
+    <div class="dh-title">
+      <b id="tplTitle">القالب وبنود الفحص</b>
+      <span id="tplSub" class="dh-sub"></span>
+    </div>
+    <span class="sp"></span>
+    <button class="ib" id="tplClose" aria-label="إغلاق"><i data-i="x"></i></button>
+  </div>
+  <div class="lbl">تبديل نوع الخدمة (مع حفظ تلقائي لكل الملاحظات)</div>
+  <div class="chips scroll" id="tplSwitchChips"></div>
+  <div id="tplWarn" class="unsent-banner" hidden></div>
+  <div id="tplList" class="chk-list"></div>
 </div></div>
 
 <!-- Room Checklist Sheet -->
@@ -444,11 +501,12 @@ window.addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.
 window.addEventListener('unhandledrejection',function(e){show('Unhandled rejection: '+str(e.reason))});})();
 </script>
 <script src="config.js"></script>
-<script src="handoff.js?v=4.0.0"></script>
-<script src="schema.js?v=4.0.0"></script>
-<script src="data.js?v=4.0.0"></script>
-<script src="xlsx.js?v=4.0.0"></script>
-<script src="pdf.js?v=4.0.0"></script>
-<script src="app.js?v=4.0.0"></script>
+<script src="handoff.js?v=4.1.0"></script>
+<script src="schema.js?v=4.1.0"></script>
+<script src="templates.js?v=4.1.0"></script>
+<script src="data.js?v=4.1.0"></script>
+<script src="xlsx.js?v=4.1.0"></script>
+<script src="pdf.js?v=4.1.0"></script>
+<script src="app.js?v=4.1.0"></script>
 </body>
 </html>

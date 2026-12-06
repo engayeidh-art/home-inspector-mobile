@@ -1,0 +1,1788 @@
+[
+ {
+  "id": "ayen_basic",
+  "name": "باقة عاين أساسي",
+  "layout": "tabs",
+  "sections": [
+   {
+    "name": "العناصر المعمارية والمدنية",
+    "items": [
+     {
+      "id": "B_DOOR",
+      "name": "التحقق من مقاسات وهياكل الأبواب",
+      "order": 1,
+      "reference": "التحقق من مقاسات وهياكل الأبواب – التأكد من تثبيت الإطار بإحكام، واستقامته أفقياً ورأسياً، وخلوه من أي اعوجاج أو أضرار، مع ضمان إغلاق أي فراغات بين الإطار والجدار",
+      "isOther": false
+     },
+     {
+      "id": "B_FCRACK",
+      "name": "سلامة الجدران من الشروخ التشطيبية",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_SCRACK",
+      "name": "سلامة الجدران من الشروخ الإنشائية",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_EXP",
+      "name": "سلامة فواصل التمدد لبلاط الأرضيات",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_CONC",
+      "name": "سلامة العناصر الخرسانية الظاهرة من الرطوبة أو التشققات",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_GYP",
+      "name": "سلامة الأسقف الجبسية من التصدعات أو الرطوبة",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_SETTLE",
+      "name": "سلامة الأرضيات من الهبوط في الدور الأرضي",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_SLOPE",
+      "name": "التحقق من ميول الأرضيات في المناطق الرطبة",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_TILE",
+      "name": "سلامة بلاط الأرضيات و الجدران من التطبيل (ولا يشتمل النعلات)",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_WIN",
+      "name": "سلامة تركيب وإحكام النوافذ",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_STAIR",
+      "name": "التحقق من أبعاد درجات السلالم",
+      "order": 11,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_RAIL",
+      "name": "السلامة الهيكلية والوظيفية للدرابزين",
+      "order": 12,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_FIN",
+      "name": "سلامة تنفيذ الأعمال التشطيبية",
+      "order": 13,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_OTH_A",
+      "name": "أخرى",
+      "order": 14,
+      "reference": null,
+      "isOther": true
+     },
+     {
+      "id": "B_WPDOOR",
+      "name": "التحقق من العزل المائي لأبواب المناطق الرطبة",
+      "order": 15,
+      "reference": null,
+      "isOther": false
+     }
+    ]
+   },
+   {
+    "name": "العناصر الميكانيكية والكهربائية",
+    "items": [
+     {
+      "id": "B_RAIN",
+      "name": "التحقق من تصريف مياه الأمطار",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_SAN",
+      "name": "سلامة تنفيذ تشطيب الأدوات الصحية",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_ACR",
+      "name": "التحقق من تأسيس تمديدات التكييف",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_PLUMB",
+      "name": "سلامة تمديدات السباكة الظاهرة",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_SALT",
+      "name": "درجة ملوحة وصفاء المياه",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_GRD",
+      "name": "التحقق من توصيل التأريض",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_PANEL",
+      "name": "سلامة التوصيلات داخل اللوحة الكهربائية",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_LIGHT",
+      "name": "سلامة وتشغيل وحدات الإضاءة",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_OUTLET",
+      "name": "سلامة وتشغيل الأفياش الكهربائية وعدم وجود أسلاك مكشوفة",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "B_OTH_E",
+      "name": "أخرى",
+      "order": 10,
+      "reference": null,
+      "isOther": true
+     }
+    ]
+   }
+  ],
+  "photoRequiredPerItem": false,
+  "photoRequiredConfigurable": true,
+  "itemStatusAggregation": "worst",
+  "itemStatusValues": [
+   "ملاحظة رئيسية",
+   "ملاحظة ثانوية",
+   "لا توجد ملاحظة ظاهرة",
+   "غير جاهز للقياس"
+  ],
+  "soundItemCard": {
+   "note": "لا توجد ملاحظة",
+   "recommendation": "لا توجد ملاحظة",
+   "room": "الجميع",
+   "floor": "جميع الأدوار",
+   "recStatus": "لا يحتاج إجراء",
+   "itemStatus": "لا توجد ملاحظة ظاهرة",
+   "photoRequired": false
+  },
+  "orderProvisional": false,
+  "notes": "ترتيب شاشة الإدخال الرسمي (تبويبان)"
+ },
+ {
+  "id": "ayen_detailed",
+  "name": "باقة عاين تفصيلي",
+  "layout": "tabs",
+  "sections": [
+   {
+    "name": "العناصر المعمارية والمدنية",
+    "items": [
+     {
+      "id": "D_FCRACK",
+      "name": "التحقق من سلامة الجدران من الشروخ التشطيبية",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_SCRACK",
+      "name": "التحقق من سلامة الجدران من الشروخ الإنشائية",
+      "order": 2,
+      "reference": "سلامة الجدران من الشروخ الإنشائية – الشروخ المسموح بها لا تتجاوز عرض 3 مم ولا تمتد بطول يزيد عن 1 م بشكل مائل أو رأسي",
+      "isOther": false
+     },
+     {
+      "id": "D_TILE",
+      "name": "التحقق من سلامة بلاط الأرضيات و الجدران من التطبيل ( ولا يشتمل النعلات)",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_SETTLE",
+      "name": "التحقق من سلامة الأرضيات من الهبوط في الدور الأرضي",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_SLOPE",
+      "name": "التحقق من ميول الأرضيات في المناطق الرطبة",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_EXP",
+      "name": "التحقق من سلامة فواصل التمدد لبلاط الأرضيات",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_CONC",
+      "name": "التحقق من سلامة العناصر الخرسانية الظاهرة من الرطوبة أو التشققات",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_GYP",
+      "name": "التحقق من سلامة الأسقف الجبسية من التصدعات أو الرطوبة",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_FIN",
+      "name": "التحقق من سلامة تنفيذ الأعمال التشطيبية",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_DOOR",
+      "name": "التحقق من مقاسات وهياكل الأبواب",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_WPDOOR",
+      "name": "التحقق من العزل المائي لأبواب المناطق الرطبة",
+      "order": 11,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_WIN",
+      "name": "التحقق من سلامة تركيب وإحكام النوافذ",
+      "order": 12,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_STAIR",
+      "name": "التحقق من أبعاد درجات السلالم",
+      "order": 13,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_RAIL",
+      "name": "التحقق من السلامة الهيكلية والوظيفية للدرابزين",
+      "order": 14,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_REBAR",
+      "name": "التحقق من عدم وجود أشاير حديدية مكشوفة",
+      "order": 15,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_FENCEJOINT",
+      "name": "التحقق من توفر وسلامة فواصل التمدد للسور",
+      "order": 16,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_FENCE",
+      "name": "التحقق من استقامة وتشطيب سور المبنى",
+      "order": 17,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_GTANK",
+      "name": "التحقق من فوهة الخزان الأرضي",
+      "order": 18,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_PLANT",
+      "name": "التحقق من سلامة تأسيس شبكة الزراعة",
+      "order": 19,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_SHADE",
+      "name": "التحقق من سلامة مظلات الحماية من الشمس و حالتها",
+      "order": 20,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_CORNER",
+      "name": "التحقق من تعامد زوايا الفراغات واستواء الجدران",
+      "order": 21,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_PARAPET",
+      "name": "التحقق من ارتفاع جدار ذروة السطح",
+      "order": 22,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_DOORACC",
+      "name": "التحقق من سلامة إكسسوارات الأبواب",
+      "order": 23,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_INSECT",
+      "name": "التحقق من سلامة شبك الحشرات",
+      "order": 24,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_WINACC",
+      "name": "التحقق من سلامة إكسسوارات النوافذ",
+      "order": 25,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_GLASS",
+      "name": "التحقق من سلامة زجاج النوافذ",
+      "order": 26,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_DOUBLE",
+      "name": "التحقق من ازدواجية زجاج النوافذ",
+      "order": 27,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_WINDRAIN",
+      "name": "التحقق من ميول مجرى تصريف المياه للنوافذ للخارج",
+      "order": 28,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_SKIRT",
+      "name": "التحقق من تركيب النعلات وخلوها من التطبيل",
+      "order": 29,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_MAINT",
+      "name": "التحقق من سلامة فتحات الصيانة بالأسقف",
+      "order": 30,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_OTH_A",
+      "name": "أخرى",
+      "order": 31,
+      "reference": "-",
+      "isOther": true
+     }
+    ]
+   },
+   {
+    "name": "العناصر الكهربائية",
+    "items": [
+     {
+      "id": "D_GRD",
+      "name": "التحقق من توصيل التأريض",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_PANEL",
+      "name": "التحقق من سلامة التوصيلات داخل اللوحة الكهربائية",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_LIGHT",
+      "name": "التحقق من سلامة وتشغيل وحدات الإضاءة",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_OUTLET",
+      "name": "التحقق من سلامة وتشغيل الأفياش الكهربائية وعدم وجود أسلاك مكشوفة",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_WIRE",
+      "name": "التحقق من سماكة الأسلاك للأفياش والمفاتيح",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_FINOUT",
+      "name": "التحقق من حالة التشطيبات حول الأفياش والمفاتيح",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_BRKSTATE",
+      "name": "التحقق من حالة القواطع داخل اللوحة الكهربائية",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_LABEL",
+      "name": "التحقق من توفر كتابة التوزيع في اللوحة الكهربائية",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_SPARE",
+      "name": "التحقق من توفر قواطع احتياطية في اللوحة الكهربائية",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_OTH_E",
+      "name": "أخرى",
+      "order": 10,
+      "reference": "-",
+      "isOther": true
+     }
+    ]
+   },
+   {
+    "name": "العناصر الميكانيكية",
+    "items": [
+     {
+      "id": "D_SANFIN",
+      "name": "التحقق من سلامة تنفيذ تشطيب الأدوات الصحية",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_ACR",
+      "name": "التحقق من تأسيس تمديدات التكييف",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_RAIN",
+      "name": "التحقق من تصريف مياه الأمطار",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_PLUMB",
+      "name": "التحقق من سلامة تمديدات السباكة الظاهرة",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_SALT",
+      "name": "التحقق من درجة ملوحة وصفاء المياه",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_SANOP",
+      "name": "التحقق من سلامة تشغيل الأدوات الصحية",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_FLOORDRAIN",
+      "name": "التحقق من تصريف صفايات المياه",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_HEATER",
+      "name": "التحقق من تشغيل سخانات المياه",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_UPTANK",
+      "name": "التحقق من سلامة الخزان العلوي",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_PUMP",
+      "name": "التحقق من سلامة وتشغيل مضخة المياه",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_ACOUT",
+      "name": "التحقق من سلامة تثبيت وحدات التكييف الخارجية وملحقاتها",
+      "order": 11,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_FANS",
+      "name": "التحقق من سلامة وتشغيل مراوح الشفط",
+      "order": 12,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "D_OTH_M",
+      "name": "أخرى",
+      "order": 13,
+      "reference": "-",
+      "isOther": true
+     }
+    ]
+   }
+  ],
+  "photoRequiredPerItem": true,
+  "photoRequiredConfigurable": true,
+  "itemStatusAggregation": "worst",
+  "itemStatusValues": [
+   "ملاحظة رئيسية",
+   "ملاحظة ثانوية",
+   "لا توجد ملاحظة ظاهرة",
+   "غير جاهز للقياس"
+  ],
+  "soundItemCard": {
+   "note": "لا توجد ملاحظة",
+   "recommendation": "لا توجد ملاحظة",
+   "room": "الجميع",
+   "floor": "جميع الأدوار",
+   "recStatus": "لا يحتاج إجراء",
+   "itemStatus": "لا توجد ملاحظة ظاهرة",
+   "photoRequired": true
+  },
+  "orderProvisional": false,
+  "notes": "ترتيب شاشة الإدخال الرسمي (3 تبويبات، 54 بنداً)؛ صورة إلزامية لكل بند حتى السليم"
+ },
+ {
+  "id": "istilam_2",
+  "name": "استلام 2 (مجتمعات)",
+  "layout": "sections",
+  "sections": [
+   {
+    "name": "بنود الموقع العام",
+    "items": [
+     {
+      "id": "I_FENCE",
+      "name": "السور",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_ENTRY",
+      "name": "أبواب الدخول الخارجية",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_CARDOOR",
+      "name": "أبواب السيارات",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_RAMP",
+      "name": "منحدر أبواب السيارات",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PLANT",
+      "name": "تأسيسات الزراعة",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_SHADE",
+      "name": "المظلات",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_GTANK",
+      "name": "الخزان الأرضي",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_UTANK",
+      "name": "الخزان العلوي",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_MANHOLE",
+      "name": "مناهل الصرف الصحي",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_OTH_S",
+      "name": "أخرى",
+      "order": 10,
+      "reference": null,
+      "isOther": true
+     }
+    ]
+   },
+   {
+    "name": "البنود المدنية والمعمارية",
+    "items": [
+     {
+      "id": "I_WALL",
+      "name": "الحوائط الداخلية",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_WALL_WC",
+      "name": "حوائط دورات المياه",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_WALL_EXT",
+      "name": "الحوائط الخارجية",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_WALL_ROOF",
+      "name": "حوائط السطح",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_CEIL",
+      "name": "الأسقف الداخلية",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_CEIL_WC",
+      "name": "أسقف دورات المياه",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_FLOOR",
+      "name": "الأرضيات الداخلية",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_FLOOR_WC",
+      "name": "أرضيات دورات المياه",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_FLOOR_EXT",
+      "name": "الأرضيات الخارجية",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_FLOOR_ROOF",
+      "name": "أرضيات السطح",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_SKIRT_IN",
+      "name": "النعلات الداخلية",
+      "order": 11,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_SKIRT_EXT",
+      "name": "النعلات الخارجية",
+      "order": 12,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_DOOR_IN",
+      "name": "الأبواب الداخلية",
+      "order": 13,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_DOOR_WC",
+      "name": "أبواب دورات المياه",
+      "order": 14,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_DOOR_EXT",
+      "name": "الأبواب الخارجية",
+      "order": 15,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_DOOR_GLASS",
+      "name": "الأبواب الزجاجية",
+      "order": 16,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_WIN",
+      "name": "النوافذ",
+      "order": 17,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_STAIR",
+      "name": "درجات السلالم",
+      "order": 18,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_RAIL",
+      "name": "درابزين الحماية",
+      "order": 19,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_OTH_A",
+      "name": "أخرى",
+      "order": 20,
+      "reference": null,
+      "isOther": true
+     }
+    ]
+   },
+   {
+    "name": "البنود الميكانيكية",
+    "items": [
+     {
+      "id": "I_SAN",
+      "name": "التركيبات الصحية",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_DRAIN",
+      "name": "الصفايات",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_HEATER",
+      "name": "سخانات المياه",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_AC",
+      "name": "وحدات التكييف",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_ACR",
+      "name": "تأسيسات وحدات التكييف",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_FANS",
+      "name": "مراوح الشفط",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_MAINT",
+      "name": "فتحات الصيانة",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PUMP_G",
+      "name": "مضخة الخزان الأرضي",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PUMP_U",
+      "name": "مضخة الخزان العلوي",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PLUMB",
+      "name": "مواسير السباكة الظاهرة",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_GAS",
+      "name": "شبكة الغاز",
+      "order": 11,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_OTH_M",
+      "name": "أخرى",
+      "order": 12,
+      "reference": null,
+      "isOther": true
+     },
+     {
+      "id": "I_SALT",
+      "name": "ملوحة المياه",
+      "order": 13,
+      "reference": null,
+      "isOther": false
+     }
+    ]
+   },
+   {
+    "name": "البنود الكهربائية",
+    "items": [
+     {
+      "id": "I_OUTLET",
+      "name": "المقابس الكهربائية",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_SWITCH",
+      "name": "مفاتيح الإنارة",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_LIGHT_IN",
+      "name": "الإنارة الداخلية",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_LIGHT_EXT",
+      "name": "الإنارة الخارجية",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_WIRING",
+      "name": "التمديدات الكهربائية",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_GRD_OUT",
+      "name": "تأريض المقابس الكهربائية",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_GRD_PANEL",
+      "name": "تأريض اللوحات الكهربائية",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PANEL_MAIN",
+      "name": "لوحة الكهرباء الرئيسية",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PANEL_SUB",
+      "name": "لوحات الكهرباء الفرعية",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_INTERCOM",
+      "name": "وحدات الإنتركم",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_LIFT",
+      "name": "المصعد",
+      "order": 11,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_OTH_E",
+      "name": "أخرى",
+      "order": 12,
+      "reference": null,
+      "isOther": true
+     }
+    ]
+   }
+  ],
+  "photoRequiredPerItem": false,
+  "photoRequiredConfigurable": true,
+  "itemStatusAggregation": "worst",
+  "itemStatusValues": [
+   "ملاحظة رئيسية",
+   "ملاحظة ثانوية",
+   "لا توجد ملاحظة ظاهرة",
+   "غير جاهز للقياس"
+  ],
+  "soundItemCard": {
+   "note": "لا توجد ملاحظة",
+   "recommendation": "لا توجد ملاحظة",
+   "room": "الجميع",
+   "floor": "جميع الأدوار",
+   "recStatus": "لا يحتاج إجراء",
+   "itemStatus": "لا توجد ملاحظة ظاهرة",
+   "photoRequired": false
+  },
+  "orderProvisional": false,
+  "notes": "4 تبويبات"
+ },
+ {
+  "id": "istilam_1",
+  "name": "استلام 1 (مجتمعات)",
+  "layout": "sections",
+  "sections": [
+   {
+    "name": "بنود الموقع العام",
+    "items": [
+     {
+      "id": "I_FENCE",
+      "name": "السور",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_ENTRY",
+      "name": "أبواب الدخول الخارجية",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_CARDOOR",
+      "name": "أبواب السيارات",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_RAMP",
+      "name": "منحدر أبواب السيارات",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PLANT",
+      "name": "تأسيسات الزراعة",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_SHADE",
+      "name": "المظلات",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_GTANK",
+      "name": "الخزان الأرضي",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_UTANK",
+      "name": "الخزان العلوي",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_MANHOLE",
+      "name": "مناهل الصرف الصحي",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_OTH_S",
+      "name": "أخرى",
+      "order": 10,
+      "reference": null,
+      "isOther": true
+     }
+    ]
+   },
+   {
+    "name": "البنود المدنية والمعمارية",
+    "items": [
+     {
+      "id": "I_WALL",
+      "name": "الحوائط الداخلية",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_WALL_WC",
+      "name": "حوائط دورات المياه",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_WALL_EXT",
+      "name": "الحوائط الخارجية",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_WALL_ROOF",
+      "name": "حوائط السطح",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_CEIL",
+      "name": "الأسقف الداخلية",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_CEIL_WC",
+      "name": "أسقف دورات المياه",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_FLOOR",
+      "name": "الأرضيات الداخلية",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_FLOOR_WC",
+      "name": "أرضيات دورات المياه",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_FLOOR_EXT",
+      "name": "الأرضيات الخارجية",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_FLOOR_ROOF",
+      "name": "أرضيات السطح",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_SKIRT_IN",
+      "name": "النعلات الداخلية",
+      "order": 11,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_SKIRT_EXT",
+      "name": "النعلات الخارجية",
+      "order": 12,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_DOOR_IN",
+      "name": "الأبواب الداخلية",
+      "order": 13,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_DOOR_WC",
+      "name": "أبواب دورات المياه",
+      "order": 14,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_DOOR_EXT",
+      "name": "الأبواب الخارجية",
+      "order": 15,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_DOOR_GLASS",
+      "name": "الأبواب الزجاجية",
+      "order": 16,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_WIN",
+      "name": "النوافذ",
+      "order": 17,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_STAIR",
+      "name": "درجات السلالم",
+      "order": 18,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_RAIL",
+      "name": "درابزين الحماية",
+      "order": 19,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_OTH_A",
+      "name": "أخرى",
+      "order": 20,
+      "reference": null,
+      "isOther": true
+     }
+    ]
+   },
+   {
+    "name": "البنود الميكانيكية",
+    "items": [
+     {
+      "id": "I_SAN",
+      "name": "التركيبات الصحية",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_DRAIN",
+      "name": "الصفايات",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_HEATER",
+      "name": "سخانات المياه",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_AC",
+      "name": "وحدات التكييف",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_ACR",
+      "name": "تأسيسات وحدات التكييف",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_FANS",
+      "name": "مراوح الشفط",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_MAINT",
+      "name": "فتحات الصيانة",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PUMP_G",
+      "name": "مضخة الخزان الأرضي",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PUMP_U",
+      "name": "مضخة الخزان العلوي",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PLUMB",
+      "name": "مواسير السباكة الظاهرة",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_GAS",
+      "name": "شبكة الغاز",
+      "order": 11,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_OTH_M",
+      "name": "أخرى",
+      "order": 12,
+      "reference": null,
+      "isOther": true
+     },
+     {
+      "id": "I_SALT",
+      "name": "ملوحة المياه",
+      "order": 13,
+      "reference": null,
+      "isOther": false
+     }
+    ]
+   },
+   {
+    "name": "البنود الكهربائية",
+    "items": [
+     {
+      "id": "I_OUTLET",
+      "name": "المقابس الكهربائية",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_SWITCH",
+      "name": "مفاتيح الإنارة",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_LIGHT_IN",
+      "name": "الإنارة الداخلية",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_LIGHT_EXT",
+      "name": "الإنارة الخارجية",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_WIRING",
+      "name": "التمديدات الكهربائية",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_GRD_OUT",
+      "name": "تأريض المقابس الكهربائية",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_GRD_PANEL",
+      "name": "تأريض اللوحات الكهربائية",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PANEL_MAIN",
+      "name": "لوحة الكهرباء الرئيسية",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_PANEL_SUB",
+      "name": "لوحات الكهرباء الفرعية",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_INTERCOM",
+      "name": "وحدات الإنتركم",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_LIFT",
+      "name": "المصعد",
+      "order": 11,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "I_OTH_E",
+      "name": "أخرى",
+      "order": 12,
+      "reference": null,
+      "isOther": true
+     }
+    ]
+   }
+  ],
+  "photoRequiredPerItem": true,
+  "photoRequiredConfigurable": true,
+  "itemStatusAggregation": "worst",
+  "itemStatusValues": [
+   "ملاحظة رئيسية",
+   "ملاحظة ثانوية",
+   "لا توجد ملاحظة ظاهرة",
+   "غير جاهز للقياس"
+  ],
+  "soundItemCard": {
+   "note": "لا توجد ملاحظة",
+   "recommendation": "لا توجد ملاحظة",
+   "room": "الجميع",
+   "floor": "جميع الأدوار",
+   "recStatus": "لا يحتاج إجراء",
+   "itemStatus": "لا توجد ملاحظة ظاهرة",
+   "photoRequired": true
+  },
+  "orderProvisional": false,
+  "notes": "نفس بنود استلام 2؛ صورة إلزامية لكل بند حتى السليم",
+  "sharedItemsWith": "istilam_2"
+ },
+ {
+  "id": "bait_alomoum",
+  "name": "بيت العموم",
+  "layout": "flat",
+  "sections": [
+   {
+    "name": "الإنشاء والعزل",
+    "items": [
+     {
+      "id": "BA_الأسوار",
+      "name": "الأسوار",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الواجهات",
+      "name": "الواجهات",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_أرضيات الفناء",
+      "name": "أرضيات الفناء",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_حاجز السطح (البرابيت)",
+      "name": "حاجز السطح (البرابيت)",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     }
+    ]
+   },
+   {
+    "name": "معماري / تشطيبات",
+    "items": [
+     {
+      "id": "BA_الجدران",
+      "name": "الجدران",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الدهانات",
+      "name": "الدهانات",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الأسقف",
+      "name": "الأسقف",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_البلاط",
+      "name": "البلاط",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الوزرات",
+      "name": "الوزرات",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الأعتاب والجلسات",
+      "name": "الأعتاب والجلسات",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_رخام المطبخ",
+      "name": "رخام المطبخ",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الأبواب الداخلية",
+      "name": "الأبواب الداخلية",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الباب الرئيسي",
+      "name": "الباب الرئيسي",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_النوافذ",
+      "name": "النوافذ",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الدواليب",
+      "name": "الدواليب",
+      "order": 11,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الدرابزين",
+      "name": "الدرابزين",
+      "order": 12,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_البوابات وباب الكراج",
+      "name": "البوابات وباب الكراج",
+      "order": 13,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الأبواب المنزلقة والزجاجية",
+      "name": "الأبواب المنزلقة والزجاجية",
+      "order": 14,
+      "reference": null,
+      "isOther": false
+     }
+    ]
+   },
+   {
+    "name": "الكهرباء والسلامة",
+    "items": [
+     {
+      "id": "BA_لوحة التوزيع والقواطع",
+      "name": "لوحة التوزيع والقواطع",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الأفياش",
+      "name": "الأفياش",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_المفاتيح",
+      "name": "المفاتيح",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الإنارة",
+      "name": "الإنارة",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_العداد والتأريض",
+      "name": "العداد والتأريض",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الجرس والإنتركم",
+      "name": "الجرس والإنتركم",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_السلامة من الحريق",
+      "name": "السلامة من الحريق",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_التمديدات الظاهرة والتيار الخفيف",
+      "name": "التمديدات الظاهرة والتيار الخفيف",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     }
+    ]
+   },
+   {
+    "name": "السباكة والتكييف",
+    "items": [
+     {
+      "id": "BA_التغذية والمحابس",
+      "name": "التغذية والمحابس",
+      "order": 1,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الخلاطات والشطافات",
+      "name": "الخلاطات والشطافات",
+      "order": 2,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_المغاسل",
+      "name": "المغاسل",
+      "order": 3,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_المراحيض",
+      "name": "المراحيض",
+      "order": 4,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الصفايات",
+      "name": "الصفايات",
+      "order": 5,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_السخانات",
+      "name": "السخانات",
+      "order": 6,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الخزانات والمضخة",
+      "name": "الخزانات والمضخة",
+      "order": 7,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_التكييف",
+      "name": "التكييف",
+      "order": 8,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الشفاطات",
+      "name": "الشفاطات",
+      "order": 9,
+      "reference": null,
+      "isOther": false
+     },
+     {
+      "id": "BA_الدش وحوض الاستحمام",
+      "name": "الدش وحوض الاستحمام",
+      "order": 10,
+      "reference": null,
+      "isOther": false
+     }
+    ]
+   }
+  ],
+  "photoRequiredPerItem": false,
+  "photoRequiredConfigurable": true,
+  "itemStatusAggregation": "worst",
+  "itemStatusValues": [
+   "رئيسية",
+   "ثانوية",
+   "لا توجد ملاحظة ظاهرة"
+  ],
+  "orderProvisional": false,
+  "notes": "تصنيف مكتبة بيت العموم (4 فئات · 36 بنداً)"
+ }
+]

@@ -1,7 +1,7 @@
 /* HIM v3 — lists come from HSCHEMA (schema.js, editable JSON); this file keeps property types, room generation and icons */
 const HS=window.HSCHEMA;
-const TYPES=['فيلا','شقة','دوبلكس','عمارة','تاون هاوس'];
-const TDEF={'فيلا':[2,5,5],'شقة':[1,3,2],'دوبلكس':[2,4,4],'عمارة':[4,0,0],'تاون هاوس':[2,3,3]};
+const TYPES=['فيلا','بنتهاوس','تاون هاوس','شقة','دوبلكس','عمارة'];
+const TDEF={'فيلا':[2,5,5],'بنتهاوس':[1,3,3],'تاون هاوس':[2,3,3],'شقة':[1,3,2],'دوبلكس':[2,4,4],'عمارة':[4,0,0]};
 const FN=['الأرضي','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
 const DISC='هذا التقرير مبني على فحص بصري غير إتلافي للأجزاء الظاهرة والمتاحة من العقار وقت الفحص.';
 /* level roles by position in schema levels: 0 basement, 1 ground, 2 first, 3 annex, 4 roof, 5 site */
